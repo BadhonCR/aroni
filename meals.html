@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2f2b">
+<title>মিল | অরণি ছাত্রাবাস</title><link rel="icon" type="image/png" href="assets/images/favicon-48.png"><link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/rates.js"></script>
+<script src="assets/js/month.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/meal-entry.js"></script>
+<script>
+start({ nav: 'meal', title: 'মিল', render: function render(D) {
+  const c = calcMonth(D, MONTH), ed = can('meal');
+  const byDay = {}, ate = {}; D.meals.filter(r => ymOf(r.date) === MONTH).forEach(r => { byDay[r.date] = (byDay[r.date] || 0) + r.count; ate[r.date] = (ate[r.date] || 0) + (r.count > 0 ? 1 : 0); });
+  const days = Object.keys(byDay).sort().reverse();
+  const people = c.people.filter(p => p.meals || (ed && p.active && p.uid));
+  $('app').innerHTML = `
+  ${ed ? '' : '<div class="msg warn">👁️ আপনি শুধু দেখতে পারবেন। মিল যোগের অনুমতি Meal ম্যানেজারের।</div>'}
+  <div class="bar">${monthSelect()}</div>
+  <div class="card"><div class="card-head"><h2>সদস্যভিত্তিক মিল</h2>${ed ? '<button type="button" class="btn ghost sm" id="byMember">যোগ / সংশোধন</button>' : ''}</div>
+    <div class="tbl"><table class="fit"><thead><tr><th>সদস্য<th>মিল<th>খরচ${ed ? '<th aria-label="সংশোধন" style="width:52px">' : ''}</tr></thead><tbody>
+    ${people.map(p => `<tr><td>${esc(p.name)}<td>${mealFmt(p.meals)}<td>${tk(p.mcost)}${ed ? `<td><button type="button" class="btn ghost sm me-edit" data-m="${esc(p.uid)}" aria-label="${esc(p.name)}-এর মিল সংশোধন">✏️</button>` : ''}`).join('')}<tr class="total"><td>মোট<td>${mealFmt(c.totalMeals)}<td>${tk(c.totalBazaar)}${ed ? '<td>' : ''}</tbody></table></div></div>
+  <div class="card" style="margin-bottom:70px"><h2>দিনভিত্তিক মোট মিল</h2><ul class="list">${days.map(d => `<li class="item"><div class="m"><b>${shortDate(d)}</b><small>${D.meals.some(r => r.uid === '_others') ? '' : bn(ate[d]) + ' জন খেয়েছেন'}</small></div><span class="amt">${mealFmt(byDay[d])}</span>${ed ? `<button class="btn ghost sm" data-day="${d}">সংশোধন</button>` : ''}</li>`).join('') || '<li class="item mut">কোনো তথ্য নেই</li>'}</ul></div>
+  ${ed ? '<button class="btn fab" id="openEntry">＋ যোগ করুন</button>' : ''}`;
+  bindMonth(() => render(D));
+  if (!ed) return;
+  $('openEntry').onclick = () => openDayEntry(todayStr());
+  $('byMember').onclick = () => openMemberEntry('', MONTH);
+  document.querySelectorAll('[data-day]').forEach(b => b.onclick = () => openDayEntry(b.dataset.day));
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => openMemberEntry(b.dataset.m, MONTH));
+} });
+</script>
+</body>
+</html>

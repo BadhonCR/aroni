@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2f2b">
+<title>অডিট লগ | অরণি ছাত্রাবাস</title><link rel="icon" type="image/png" href="assets/images/favicon-48.png"><link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/rates.js"></script>
+<script src="assets/js/month.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+let Q = '', U = '', N = 50;
+// সময় যে ফরম্যাটেই আসুক (14:05, 2:05 PM, ISO) → 'HH:mm:ss'
+const hms = v => {
+  const s = String(v || '').replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c));
+  if (/^\d{4}-\d\d-\d\dT/.test(s)) return new Date(s).toLocaleTimeString('en-GB', { timeZone: TZ, hourCycle: 'h23' });
+  if (/^1(899|900)-\d\d-\d\d$/.test(s)) return '';   // সার্ভার সময়ের বদলে শিটের শূন্য-তারিখ পাঠিয়েছে
+  const m = s.match(/(\d{1,2}):(\d\d)(?::(\d\d))?\s*([ap])?/i);
+  if (!m) return '';
+  const h = m[4] ? (+m[1] % 12) + (m[4].toLowerCase() === 'p' ? 12 : 0) : +m[1];
+  return pad2(h) + ':' + m[2] + ':' + (m[3] || '00');
+};
+// '14:05:09' → '০২:০৫:০৯ PM'
+const two = n => bn(n).padStart(2, '০');
+const clock = t => { if (!t) return ''; const [h, m, s] = t.split(':').map(Number); return `${two(h % 12 || 12)}:${two(m)}:${two(s)} ${h < 12 ? 'AM' : 'PM'}`; };
+const day = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }) : 'তারিখ নেই';
+start({ nav: 'more', back: true, title: 'অডিট লগ', sub: 'কে কখন কী পরিবর্তন করেছেন', render: function render(D) {
+  if (!(can('meal') || can('fuel'))) { $('app').innerHTML = '<div class="msg err">🔒 শুধু Admin, Meal ও Fuel ম্যানেজার দেখতে পারবেন।</div>'; return; }
+  // নতুন পরিবর্তন উপরে; একই সময় হলে শিটের পরের সারি আগে
+  const all = D.audit.map((r, i) => ({ ...r, t: hms(r.time), i })).sort((a, b) => b.date.localeCompare(a.date) || b.t.localeCompare(a.t) || b.i - a.i);
+  const users = [...new Map(all.filter(r => r.uid).map(r => [r.uid, r.name])).entries()].sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }));
+  $('app').innerHTML = `<div class="bar"><select id="u" aria-label="UID"><option value="">সকল UID</option>${users.map(([u, n]) => `<option value="${esc(u)}"${u === U ? ' selected' : ''}>${esc(u)} — ${esc(n)}</option>`).join('')}</select>
+    <select id="n" aria-label="কতটি">${[25, 50, 100, 200, 500].map(x => `<option value="${x}"${x === N ? ' selected' : ''}>সাম্প্রতিক ${bn(x)}টি</option>`).join('')}</select></div>
+    <div class="bar"><input id="q" type="search" placeholder="🔎 নাম বা কাজ খুঁজুন" value="${esc(Q)}"></div><div id="logs"></div>`;
+  const draw = () => {
+    const match = all.filter(r => (!U || r.uid === U) && (!Q || (r.work + r.name + r.uid + r.perm).toLowerCase().includes(Q)));
+    const days = new Map(); match.slice(0, N).forEach(r => days.set(r.date, [...(days.get(r.date) || []), r]));
+    $('logs').innerHTML = `<p class="sub">মোট ${bn(match.length)}টির মধ্যে ${bn(Math.min(N, match.length))}টি দেখানো হচ্ছে</p>` + ([...days].map(([d, rs]) => `<div class="card"><h2>${day(d)}</h2><ul class="list">${rs.map(r => `<li class="item"><div class="m"><b style="font-weight:500">${esc(r.work)}</b><small>📅 ${day(r.date)} · 🕒 ${clock(r.t) || 'সময় পাওয়া যায়নি'}<br>${esc(r.name)} (${esc(r.uid)}) <span class="chip">${esc(r.perm)}</span></small></div></li>`).join('')}</ul></div>`).join('') || '<div class="card mut">কোনো লগ নেই</div>');
+  };
+  $('u').onchange = e => { U = e.target.value; draw(); };
+  $('n').onchange = e => { N = +e.target.value; draw(); };
+  $('q').oninput = e => { Q = e.target.value.trim().toLowerCase(); draw(); };
+  draw();
+} });
+</script>
+</body>
+</html>

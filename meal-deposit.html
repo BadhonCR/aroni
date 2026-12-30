@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2f2b">
+<title>মিল জমা | অরণি ছাত্রাবাস</title><link rel="icon" type="image/png" href="assets/images/favicon-48.png"><link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/rates.js"></script>
+<script src="assets/js/month.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+start({ nav: 'meal', title: 'মিল জমা', render: function render(D) {
+  crud({ sheet: 'MealDeposits', perm: 'meal', list: d => d.mealDeposits,
+    fields: [{ k: 'Date', label: 'তারিখ', type: 'date', req: 1 }, { k: 'UID', label: 'সদস্য', type: 'member', req: 1 }, { k: 'Amount', label: 'টাকা', type: 'number', req: 1 }],
+    check: v => !v.UID ? 'সদস্য নির্বাচন করুন' : !(Number(v.Amount) > 0) ? 'টাকার পরিমাণ দিন' : '',
+    toRow: v => ({ Date: v.Date, ...memFields('MemberName')(v), Amount: Number(v.Amount) }),
+    fromRow: r => ({ Date: r.date, UID: r.uid, Amount: r.amount }),
+    line: r => ({ t: esc(r.name), s: esc(shortDate(r.date)), amt: tk(r.amount), cls: 'pos' }),
+    listTitle: 'সম্প্রতি জমা',
+    header: () => {
+      const ps = calcMonth(DATA, MONTH).people.filter(p => p.active || p.mdep || p.meals).sort((a, b) => a.uid.localeCompare(b.uid, 'en', { numeric: true }));
+      const n = {}; DATA.mealDeposits.filter(r => ymOf(r.date) === MONTH).forEach(r => { const k = r.uid || r.name; n[k] = (n[k] || 0) + 1; });
+      return `<div class="card"><h2>সদস্য অনুযায়ী মিল জমার হিসাব</h2><p class="mut" style="font-size:.82rem">${monthLabel(MONTH)} · মিল রেট ${tk(DATA && calcMonth(DATA, MONTH).rate, 2)}</p><ul class="list">${ps.map(p => `<li class="item"><div class="m"><b>${esc(p.name)} <span class="chip">${esc(p.uid)}</span></b><small>জমা ${tk(p.mdep)} (${bn(n[p.uid || p.name])} বার) · মিল ${bn(p.meals, p.meals % 1 ? 1 : 0)} · খরচ ${tk(Math.round(p.mcost))}</small></div><span class="amt ${p.mbal < 0 ? 'neg' : 'pos'}">${tk(p.mbal)}<small class="mut" style="display:block;font-size:.72rem;text-align:right">${p.mbal < 0 ? 'বাকি' : 'অবশিষ্ট'}</small></span></li>`).join('') || '<li class="item mut">কোনো তথ্য নেই</li>'}</ul></div>`;
+    },
+    summary: rows => `<b>মোট জমা: ${tk(rows.reduce((s, r) => s + r.amount, 0))}</b> <span class="mut">(${bn(rows.length)}টি)</span>` });
+} });
+</script>
+</body>
+</html>

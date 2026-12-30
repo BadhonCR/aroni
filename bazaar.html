@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2f2b">
+<title>বাজার | অরণি ছাত্রাবাস</title><link rel="icon" type="image/png" href="assets/images/favicon-48.png"><link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+.bz{margin-bottom:76px}
+.bz h3{font-size:.95rem;margin:14px 0 2px}
+.bz .av{width:38px;height:38px}
+.bz .m b{overflow-wrap:anywhere}
+.bz .end{text-align:right;white-space:nowrap}
+.bz .end small{display:block;color:var(--mut);font-size:.78rem;margin-top:2px}
+</style>
+</head>
+<body>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/rates.js"></script>
+<script src="assets/js/month.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+// কে কয়টি বাজার করেছে / কে করেনি (নির্বাচিত মাসের হিসাব)
+function shopperSummary(rows) {
+  const by = {};
+  // ওই মাসে মেসে থাকা সদস্য (ছেড়ে যাওয়ার তারিখ ছাড়া প্রাক্তনরা বাদ)
+  DATA.members.filter(m => m.uid && activeIn(m, MONTH) && (m.status !== 'Left' || m.leave))
+    .forEach(m => by[m.uid] = { uid: m.uid, name: m.name, n: 0, sum: 0, days: new Set() });
+  rows.forEach(r => {
+    const k = r.uid || r.shopper || '—';
+    const p = by[k] || (by[k] = { uid: r.uid, name: r.shopper || memName(r.uid) || '—', n: 0, sum: 0, days: new Set() });
+    p.days.add(r.date); p.n = p.days.size; p.sum += r.amount;   // একই দিনের সব এন্ট্রি = ১টি বাজার
+  });
+  const list = Object.values(by);
+  const done = list.filter(p => p.n).sort((a, b) => b.n - a.n || b.sum - a.sum);
+  const not = list.filter(p => !p.n).sort((a, b) => a.uid.localeCompare(b.uid, 'en', { numeric: true }));
+  const item = p => `<li class="item"><span class="av">${avHtml(p.uid, p.name)}</span><div class="m"><b>${esc(p.name)}</b><small>${esc(p.uid)}</small></div><span class="end">${p.n
+    ? `<span class="pill pos">${bn(p.n)}টি</span><small>${tk(p.sum)}</small>`
+    : '<span class="pill neg">করেননি</span>'}</span></li>`;
+  return `<div class="card bz"><h2>কে কয়টি বাজার করেছেন</h2>
+    <span class="pill pos">করেছেন ${bn(done.length)} জন</span> <span class="pill neg">করেননি ${bn(not.length)} জন</span>
+    <h3>বাজার করেছেন</h3><ul class="list">${done.map(item).join('') || '<li class="item mut">এই মাসে এখনো কোনো বাজার নেই</li>'}</ul>
+    <h3>বাজার করেননি</h3><ul class="list">${not.map(item).join('') || '<li class="item mut">সবাই বাজার করেছেন</li>'}</ul></div>`;
+}
+start({ nav: 'meal', title: 'বাজার', render: function render(D) {
+  crud({ sheet: 'Bazaar', perm: 'meal', list: d => d.bazaar,
+    fields: [{ k: 'Date', label: 'তারিখ', type: 'date', req: 1 }, { k: 'UID', label: 'কে বাজার করেছেন', type: 'member', req: 1 }, { k: 'Items', label: 'বিবরণ (যেমন: মাছ, সবজি)' }, { k: 'Amount', label: 'টাকা', type: 'number', req: 1 }],
+    check: v => !v.UID ? 'সদস্য নির্বাচন করুন' : !(Number(v.Amount) > 0) ? 'টাকার পরিমাণ দিন' : '',
+    toRow: v => ({ Date: v.Date, ...memFields('Shopper')(v), Items: v.Items, Amount: Number(v.Amount) }),
+    fromRow: r => ({ Date: r.date, UID: r.uid, Items: r.items, Amount: r.amount }),
+    line: r => ({ t: esc(r.shopper || '—'), s: esc(shortDate(r.date)) + (r.items ? ' · ' + esc(r.items) : ''), amt: tk(r.amount) }),
+    summary: rows => `<b>মোট বাজার: ${tk(rows.reduce((s, r) => s + r.amount, 0))}</b> <span class="mut">(${bn(new Set(rows.map(r => r.date + '|' + (r.uid || r.shopper))).size)}টি)</span>`,
+    footer: shopperSummary });
+} });
+</script>
+</body>
+</html>

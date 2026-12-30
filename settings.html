@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2f2b">
+<title>সেটিং | অরণি ছাত্রাবাস</title><link rel="icon" type="image/png" href="assets/images/favicon-48.png"><link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+.st-hero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--ink),#145247);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.st-hero .av{width:60px;height:60px;font-size:1.4rem;box-shadow:0 0 0 3px var(--dawn)}.st-hero h2{font-size:1.15rem;line-height:1.35;overflow-wrap:anywhere}.st-hero small{color:#bcd6d1;display:block}
+.st-tabs{display:flex;gap:4px;background:#e4ecea;padding:4px;border-radius:12px;margin-bottom:12px}
+.st-tabs button{flex:1;min-width:0;min-height:46px;border:0;background:none;border-radius:9px;font-weight:700;font-size:.86rem;color:var(--mut);cursor:pointer;line-height:1.25;padding:4px}
+.st-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(14,47,43,.18)}
+.st-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.st-stats div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.st-stats b{display:block;font-size:1.35rem}.st-stats span{font-size:.74rem;color:var(--mut);display:block;line-height:1.3}
+.st-m{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.st-m summary{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:64px;cursor:pointer;list-style:none}
+.st-m summary::-webkit-details-marker{display:none}
+.st-m summary>div{flex:1;min-width:0}.st-m summary b{display:block;line-height:1.35;overflow-wrap:anywhere}.st-m summary small{color:var(--mut);font-size:.76rem;display:block}
+.st-m summary::after{content:'▾';color:var(--mut);flex-shrink:0}.st-m[open] summary::after{content:'▴'}
+.st-b{border-top:1px solid var(--line);padding:4px 12px 12px}
+.st-r{display:flex;align-items:center;gap:12px;margin:0;padding:10px 0;min-height:56px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:600;font-size:.94rem}
+.st-r span{flex:1;min-width:0;line-height:1.35}.st-r small{display:block;font-weight:400;font-size:.75rem;color:var(--mut)}
+.st-r input{appearance:none;-webkit-appearance:none;width:50px;min-width:50px;height:30px;min-height:30px;padding:0;border:0;border-radius:99px;background:#c5d3cf;position:relative;cursor:pointer;transition:background .2s}
+.st-r input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.st-r input:checked{background:var(--brand)}.st-r input:checked::after{transform:translateX(20px)}.st-r input:focus-visible{outline:2px solid var(--dawn);outline-offset:2px}
+.st-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.st-act .btn{flex:1 1 130px}
+.st-h{font-size:.8rem;color:var(--mut);font-weight:700;margin:14px 0 2px}
+@media(min-width:620px){.st-g{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}}
+</style>
+</head>
+<body>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/rates.js"></script>
+<script src="assets/js/month.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+// [কী, নাম, ব্যাখ্যা]
+const PERMS = [['admin', 'Admin', 'সব কিছুর পূর্ণ নিয়ন্ত্রণ', 'admin'], ['meal', 'Meal ম্যানেজার', 'মিল, বাজার, মিল জমা ও রাধুনি', 'pMeal'], ['fuel', 'Fuel ম্যানেজার', 'জ্বালানী জমা ও খরচ', 'pFuel'], ['dev', 'উন্নয়ন তহবিল', 'তহবিলের জমা ও খরচ', 'pDev'], ['rent', 'সিট ভাড়া', 'Paid / Due চিহ্নিত করা', 'pRent'], ['extra', 'বাড়তি রান্না', 'বাড়তি রান্নার হিসাব লেখা', 'pExtra']];
+const VIEWS = [['own', 'নিজের হিসাব', 'নিজের মিল, জমা, ব্যালেন্স, ভাড়া'], ['mess', 'সবার মিল ও বাজার', 'সকল সদস্যের মিল, বাজার, মিল জমা'], ['fuel', 'সবার জ্বালানী ও ভাড়া', 'জমা, খরচ, সিট ভাড়া, বাড়তি রান্না'], ['dev', 'উন্নয়ন তহবিল', 'তহবিলের সকল জমা ও খরচ'], ['members', 'সদস্য তালিকা', 'ফোন, ঠিকানা, পেশা ও প্রোফাইল'], ['managers', 'ম্যানেজার তালিকা', 'কোন মাসে কে ম্যানেজার'], ['cleaning', 'পরিষ্কারের দায়িত্ব', 'মেস পরিষ্কারের তালিকা'], ['cook', 'রাধুনি', 'রান্নার হাজিরা'], ['reports', 'রিপোর্ট ডাউনলোড', 'উপরে যা চালু, শুধু তার রিপোর্ট']];
+const LIMIT = ['upto', 'শুধু মেস ছাড়ার মাস পর্যন্ত', 'এর পরের মাসের অন্যদের তথ্য দেখা যাবে না (নিজেরটা যাবে)'];
+let STAB = 'me', SQ = '', BULK = ['own', 'upto'], BULK_OPEN = false;
+const OPEN_IDS = new Set(), DRAFT = {};   // রিফ্রেশে খোলা কার্ড ও অসংরক্ষিত বাছাই যেন না হারায়
+const sw = (attrs, title, sub, on) => `<label class="st-r"><span>${title}<small>${sub}</small></span><input type="checkbox" role="switch" ${attrs}${on ? ' checked' : ''}></label>`;
+const viewRows = (attr, list) => `<div class="st-g">${VIEWS.map(([k, l, s]) => sw(`${attr} data-v="${k}"`, l, s, list.includes(k))).join('')}</div><p class="st-h">সময়সীমা</p>${sw(`${attr} data-v="${LIMIT[0]}"`, LIMIT[1], LIMIT[2], list.includes('upto'))}`;
+const card = (m, sub, chip, body) => `<details class="st-m" data-id="${esc(m.uid)}"${OPEN_IDS.has(m.uid) ? ' open' : ''}><summary><span class="av">${avHtml(m.uid, m.name)}</span><div><b>${esc(m.name)}</b><small>${esc(m.uid)}${sub ? ' · ' + sub : ''}</small></div>${chip}</summary><div class="st-b">${body}</div></details>`;
+const resetBtn = m => `<button type="button" class="btn ghost" data-reset="${esc(m.uid)}">🔑 পাসওয়ার্ড রিসেট</button>`;
+
+start({ nav: 'more', back: true, title: 'সেটিং', render: function render(D) {
+  const ad = can('admin'), my = me(), isSuper = my.uid === 'admin';
+  if (!ad) STAB = 'me';
+  const active = D.members.filter(m => m.uid && m.status !== 'Left'), left = D.members.filter(m => m.uid && m.status === 'Left');
+  const match = m => !SQ || (m.name + ' ' + m.uid).toLowerCase().includes(SQ);
+  const viewOf = m => DRAFT[m.uid] || { login: m.aLogin, view: m.aLogin || m.aView.length ? m.aView : ['own', 'upto'] };
+
+  const account = () => {
+    const access = isAl() ? VIEWS.filter(([k]) => sees(k)).map(v => v[1]) : PERMS.filter(([k]) => k === 'admin' ? my.admin : my[k]).map(v => v[1]);
+    return `${isSuper ? '<div class="msg warn">সর্বময় Admin-এর পাসওয়ার্ড Code.js-এর <b>ADMIN_PASSWORD</b> থেকে বদলাতে হয়।</div>' : `<div class="card"><h2>🔒 পাসওয়ার্ড পরিবর্তন</h2><form id="pw"><label for="o">বর্তমান পাসওয়ার্ড</label><input id="o" type="password" autocomplete="current-password" required><label for="n">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="n" type="password" autocomplete="new-password" minlength="6" required><label for="n2">নতুন পাসওয়ার্ড আবার দিন</label><input id="n2" type="password" autocomplete="new-password" minlength="6" required>${sw('id="show"', 'পাসওয়ার্ড দেখান', '', false)}<button class="btn" style="width:100%;margin-top:12px">পরিবর্তন করুন</button></form></div>`}
+    <div class="card"><h2>${isAl() ? '👁️ আপনি যা দেখতে পারেন' : '🛡️ আপনার দায়িত্ব'}</h2>${access.length ? access.map(a => `<span class="chip" style="margin:0 4px 6px 0;font-size:.82rem">${a}</span>`).join('') : '<p class="sub" style="margin:0">' + (isAl() ? 'কিছু চালু নেই।' : 'সাধারণ সদস্য (শুধু দেখা)।') + '</p>'}</div>
+    <button class="btn danger" style="width:100%" id="lo2">লগআউট</button>`;
+  };
+
+  const perms = () => `<div class="st-stats"><div><b>${bn(active.length)}</b><span>সক্রিয় সদস্য</span></div><div><b>${bn(active.filter(m => m.admin).length)}</b><span>Admin</span></div><div><b>${bn(active.filter(m => !m.admin && PERMS.some(p => m[p[3]])).length)}</b><span>ম্যানেজার</span></div></div>
+    <p class="sub">সদস্যের নামে ট্যাপ করুন। সুইচ বদলালে সাথে সাথে কার্যকর হয়।</p>
+    ${active.filter(match).map(m => { const on = PERMS.filter(p => m[p[3]]); return card(m, m.phone ? '' : '<span class="neg">ফোন নম্বর নেই</span>', on.length ? `<span class="chip">${m.admin ? 'Admin' : bn(on.length) + 'টি দায়িত্ব'}</span>` : '',
+      `${PERMS.map(([k, l, s, f]) => sw(`data-u="${esc(m.uid)}" data-k="${k}"`, l, s, m[f])).join('')}<div class="st-act">${resetBtn(m)}</div>`); }).join('') || '<div class="msg">কাউকে পাওয়া যায়নি।</div>'}`;
+
+  const alumni = () => {
+    const nOn = left.filter(m => m.aLogin).length;
+    return `${/^v5/.test(D.codeVersion) ? '' : '<div class="msg err">নতুন Code.js ডিপ্লয় করা হয়নি, তাই এই অংশ কাজ করবে না।</div>'}
+    <div class="st-stats"><div><b>${bn(left.length)}</b><span>প্রাক্তন সদস্য</span></div><div><b class="pos">${bn(nOn)}</b><span>লগইন চালু</span></div><div><b class="neg">${bn(left.length - nOn)}</b><span>লগইন বন্ধ</span></div></div>
+    <p class="sub">প্রাক্তন সদস্য শুধু দেখতে পারেন, কিছু বদলাতে পারেন না। বাছাই করে <b>সংরক্ষণ</b> চাপুন।</p>
+    ${left.length ? `<details class="st-m" id="bulk"${BULK_OPEN ? ' open' : ''}><summary><div><b>⚙️ সবার জন্য একসাথে</b><small>সকল প্রাক্তন সদস্যের অনুমতি</small></div></summary><div class="st-b">${viewRows('data-bulk', BULK)}<div class="st-act"><button type="button" class="btn" data-all="1">সবাইকে চালু করুন</button><button type="button" class="btn danger" data-all="0">সবার লগইন বন্ধ</button></div></div></details>` : ''}
+    ${left.filter(match).map(m => { const v = viewOf(m), id = esc(m.uid); return card(m, m.leave ? 'ছেড়েছেন ' + longDate(m.leave) : '<span class="neg">ছাড়ার তারিখ নেই</span>', `<span class="chip${m.aLogin ? '' : ' no'}">${m.aLogin ? 'চালু' : 'বন্ধ'}</span>`,
+      `${sw(`data-al="${id}" data-v="login"`, 'লগইন করতে পারবেন', m.phone ? 'User ID: ' + id : 'ফোন নম্বর ও পাসওয়ার্ড না থাকলে ঢুকতে পারবেন না', v.login)}
+      <p class="st-h">কী কী দেখতে পারবেন</p>${viewRows(`data-al="${id}"`, v.view)}
+      ${m.leave ? '' : '<p class="neg" style="font-size:.8rem;margin-top:8px">সদস্য পাতায় ছাড়ার তারিখ দিন, নইলে সময়সীমা কাজ করবে না।</p>'}
+      <div class="st-act"><button type="button" class="btn" data-save="${id}">সংরক্ষণ</button>${resetBtn(m)}</div>`); }).join('') || `<div class="msg">${left.length ? 'কাউকে পাওয়া যায়নি।' : 'কোনো প্রাক্তন সদস্য নেই।'}</div>`}`;
+  };
+
+  $('app').innerHTML = `
+    <div class="st-hero"><span class="av">${avHtml(my.uid, my.name)}</span><div style="min-width:0"><h2>${esc(my.name || '')}</h2><small>${esc(my.uid)} · ${esc(my.role || '')}</small></div></div>
+    ${ad ? `<div class="st-tabs" role="tablist">${[['me', 'আমার অ্যাকাউন্ট'], ['perm', 'সদস্য পারমিশন'], ['old', 'প্রাক্তন সদস্য']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${STAB === k}" class="${STAB === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>` : ''}
+    ${ad && STAB !== 'me' ? `<input id="sq" type="search" placeholder="🔎 নাম বা UID দিয়ে খুঁজুন" value="${esc(SQ)}" style="margin-bottom:12px">` : ''}
+    <div>${STAB === 'perm' ? perms() : STAB === 'old' ? alumni() : account()}</div>`;
+
+  const q = (sel, fn) => document.querySelectorAll('#app ' + sel).forEach(fn);
+  q('[data-tab]', b => b.onclick = () => { STAB = b.dataset.tab; SQ = ''; render(DATA); });
+  if ($('sq')) $('sq').oninput = e => { SQ = e.target.value.trim().toLowerCase(); const p = e.target.selectionStart; render(DATA); $('sq').focus(); try { $('sq').setSelectionRange(p, p); } catch (x) { } };
+  q('details[data-id]', d => d.ontoggle = () => d.open ? OPEN_IDS.add(d.dataset.id) : OPEN_IDS.delete(d.dataset.id));
+  if ($('bulk')) $('bulk').ontoggle = () => BULK_OPEN = $('bulk').open;
+  if ($('lo2')) $('lo2').onclick = logout;
+  if ($('show')) $('show').onchange = e => ['o', 'n', 'n2'].forEach(i => $(i).type = e.target.checked ? 'text' : 'password');
+  if ($('pw')) $('pw').onsubmit = async e => {
+    e.preventDefault();
+    if ($('n').value !== $('n2').value) return toast('⚠️ নতুন পাসওয়ার্ড দুটি মিলছে না');
+    const r = await api({ op: 'changePassword', oldPassword: $('o').value, newPassword: $('n').value });
+    if (r.status === 'success') { localStorage.setItem(SKEY, JSON.stringify({ ...sess(), tempPw: false })); toast('পাসওয়ার্ড বদলানো হয়েছে ✓'); $('pw').reset(); } else toast('⚠️ ' + (r.message || 'সমস্যা হয়েছে'));
+  };
+  q('input[data-k]', c => c.onchange = async () => {
+    if (c.dataset.k === 'admin' && c.checked && !confirm('এই সদস্যকে পূর্ণ Admin অ্যাক্সেস দেবেন?')) { c.checked = false; return; }
+    c.disabled = true;
+    const r = await api({ op: 'adminUser', uid: c.dataset.u, [c.dataset.k]: c.checked });
+    if (r.status === 'success') { toast('পারমিশন হালনাগাদ ✓'); await refresh(); } else { toast('⚠️ ' + r.message); c.checked = !c.checked; }
+    c.disabled = false;
+  });
+  q('[data-reset]', b => b.onclick = async () => { if (!confirm('পাসওয়ার্ড রিসেট করবেন? প্রাথমিক পাসওয়ার্ড আবার চালু হবে।')) return; const r = await api({ op: 'adminUser', uid: b.dataset.reset, resetPassword: true }); toast(r.status === 'success' ? 'রিসেট হয়েছে ✓' : '⚠️ ' + r.message); });
+
+  // প্রাক্তন সদস্য
+  const checked = sel => [...document.querySelectorAll(sel)].filter(x => x.checked).map(x => x.dataset.v);
+  q('input[data-bulk]', c => c.onchange = () => BULK = checked('#app input[data-bulk]'));
+  q('input[data-al]', c => c.onchange = () => { const all = checked(`#app input[data-al="${c.dataset.al}"]`); DRAFT[c.dataset.al] = { login: all.includes('login'), view: all.filter(v => v !== 'login') }; });
+  const save = async (btn, payload, done) => {
+    btn.disabled = true;
+    const r = await api({ op: 'adminAlumni', ...payload });
+    if (r.status === 'success') { payload.uids.forEach(u => delete DRAFT[u]); toast(done); await refresh(); render(DATA); }
+    else toast('⚠️ ' + (r.message || 'সমস্যা হয়েছে'));
+    btn.disabled = false;
+  };
+  q('[data-save]', b => b.onclick = () => { const u = b.dataset.save, v = viewOf(left.find(m => m.uid === u)); save(b, { uids: [u], login: v.login, view: v.view }, 'সংরক্ষণ হয়েছে ✓'); });
+  q('[data-all]', b => b.onclick = () => {
+    const on = b.dataset.all === '1';
+    if (!confirm(on ? `${bn(left.length)} জন প্রাক্তন সদস্যের সবার লগইন চালু করবেন?` : 'সব প্রাক্তন সদস্যের লগইন বন্ধ করবেন?')) return;
+    save(b, { uids: left.map(m => m.uid), login: on, ...(on ? { view: BULK } : {}) }, on ? 'সবার জন্য চালু হয়েছে ✓' : 'সবার লগইন বন্ধ হয়েছে ✓');
+  });
+} });
+</script>
+</body>
+</html>
