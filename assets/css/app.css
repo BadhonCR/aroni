@@ -252,3 +252,10 @@ table.wrap-last td:last-child{white-space:normal;overflow-wrap:anywhere;min-widt
 .me-edit{min-width:40px;padding:5px 8px}
 
 .item.mrow{flex-wrap:wrap}.macts{display:flex;gap:8px;width:100%}.macts .btn{flex:1;min-height:44px}
+
+/* চাল */
+.tabs a{padding-inline:4px;white-space:nowrap}
+.seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-weight:600}
+.seg button.on{background:var(--brand);color:#fff}
+.pot{min-width:64px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
+.pot.on{background:var(--brand);color:#fff;font-weight:700}
