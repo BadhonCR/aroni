@@ -233,6 +233,51 @@ function crud(cfg) {
     if (editable) $('add').onclick = () => formSheet({ title: cfg.addTitle || 'নতুন যোগ', fields: cfg.fields, vals: { Date: todayStr(), ...(cfg.defaults || {}) }, onSave: v => { const e = cfg.check && cfg.check(v); if (e) { toast('⚠️ ' + e); return false; } return send({ sheet: cfg.sheet, op: 'add', fields: cfg.toRow(v) }); } });
   };
   draw();
+  if (cfg.memberEdit) memberEdit(cfg, root);
+}
+
+// ---------- সদস্যের কার্ড থেকে জমা যোগ / সংশোধন ----------
+const memBtns = (p, count, perm) => {
+  const k = esc(p.uid || p.name), ed = can(perm);
+  return `<div class="macts">${ed && p.uid ? `<button type="button" class="btn sm" data-ma="${k}">＋ জমা যোগ</button>` : ''}<button type="button" class="btn ghost sm" data-mh="${k}">${ed ? '✏️ সংশোধন' : '📋 বিবরণ'} (${bn(count || 0)})</button></div>`;
+};
+function memberEdit(cfg, root) {
+  let hist = null;
+  const rowsOf = k => cfg.list(DATA).filter(r => ymOf(r.date) === MONTH && (r.uid || r.name) === k).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const save = (title, vals, extra, after) => formSheet({ title, fields: cfg.fields, vals, onSave: async v => {
+    const e = cfg.check && cfg.check(v); if (e) { toast('⚠️ ' + e); return false; }
+    const ok = await send({ sheet: cfg.sheet, ...extra, fields: cfg.toRow(v) });
+    if (ok && after) after();
+    return ok;
+  } });
+  const add = (uid, after) => save('নতুন জমা: ' + esc(memName(uid)), { UID: uid, Date: ymOf(todayStr()) === MONTH ? todayStr() : MONTH + '-01' }, { op: 'add' }, after);
+  const open = k => {
+    if (hist) hist.remove();
+    const rows = rowsOf(k), ed = can(cfg.perm), uid = DATA.members.some(m => m.uid === k) ? k : '';
+    const el = hist = document.createElement('div'); el.className = 'sheet';
+    el.innerHTML = `<div><h2>${esc(memName(k) || k)}</h2><p class="mut">${monthLabel(MONTH)} · মোট জমা ${tk(rows.reduce((s, r) => s + r.amount, 0))}</p><ul class="list">${rows.map((r, i) => `<li class="item"><div class="m"><b>${tk(r.amount)}</b><small>${esc(shortDate(r.date))}${r.note ? ' · ' + esc(r.note) : ''}</small></div>${ed ? `<span class="act"><button type="button" class="btn ghost sm" data-e="${i}" aria-label="সংশোধন">✏️</button><button type="button" class="btn danger sm" data-d="${i}" aria-label="মুছুন">🗑️</button></span>` : ''}</li>`).join('') || '<li class="item mut">এই মাসে কোনো জমা নেই</li>'}</ul><div class="row2"><button type="button" class="btn ghost" data-x>বন্ধ করুন</button>${ed && uid ? '<button type="button" class="btn" data-n>＋ জমা যোগ</button>' : ''}</div></div>`;
+    document.body.append(el);
+    const again = () => open(k);
+    const match = r => { const { _row, ...vals } = r._r; return { row: _row, vals }; };
+    el.onclick = async e => {
+      const b = e.target.closest('button');
+      if (e.target === el || (b && b.hasAttribute('data-x'))) { el.remove(); return; }
+      if (!b) return;
+      if (b.hasAttribute('data-n')) add(uid, again);
+      else if (b.dataset.e) { const r = rows[b.dataset.e]; save('জমা সংশোধন', cfg.fromRow(r), { op: 'update', match: match(r) }, again); }
+      else if (b.dataset.d) {
+        const r = rows[b.dataset.d];
+        if (!confirm('এই জমাটি মুছে ফেলবেন?\n' + shortDate(r.date) + ' — ' + tk(r.amount))) return;
+        b.disabled = true;
+        if (await send({ sheet: cfg.sheet, op: 'delete', match: match(r) }, 'মুছে ফেলা হয়েছে')) again(); else b.disabled = false;
+      }
+    };
+  };
+  // #app আবার আঁকা হলেও বোতাম কাজ করে
+  root.onclick = e => {
+    const b = e.target.closest('[data-ma],[data-mh]'); if (!b) return;
+    if (b.dataset.ma) add(b.dataset.ma); else open(b.dataset.mh);
+  };
 }
 const memFields = (nameKey) => v => ({ UID: v.UID, [nameKey]: memName(v.UID) });
 
