@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2f2b">
+<title>চাল | অরণি ছাত্রাবাস</title><link rel="icon" type="image/png" href="assets/images/favicon-48.png"><link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/rates.js"></script>
+<script src="assets/js/month.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+const MEALS = ['সকাল', 'দুপুর', 'রাত'];
+const st = { tab: 'use', date: todayStr(), meal: 'সকাল', draft: null, key: '' };
+const pt = (b, s) => `বড় ${bn(b)}, ছোট ${bn(s)}`;
+const sum = o => Object.values(o).reduce((a, c) => a + c, 0);
+start({ nav: 'meal', title: 'চাল', render: function draw() {
+  const D = DATA, ed = can('meal'), app = $('app');
+  if (!D.hasRice) { app.innerHTML = '<div class="msg warn">চালের হিসাব চালু করতে নতুন Code.js ডিপ্লয় করে রিফ্রেশ করুন।</div>'; return; }
+  const inM = r => ymOf(r.date) === MONTH;
+  const tot = (dep, use, uid) => {
+    const t = { db: 0, ds: 0, ub: 0, us: 0 };
+    dep.filter(r => !uid || r.uid === uid).forEach(r => { t.db += r.big; t.ds += r.small; });
+    use.forEach(r => { t.ub += uid ? r.big[uid] || 0 : sum(r.big); t.us += uid ? r.small[uid] || 0 : sum(r.small); });
+    return t;
+  };
+  const all = tot(D.riceDeposits.filter(inM), D.riceUse.filter(inM));
+  const members = D.members.filter(m => m.uid && !/left/i.test(m.status || (m._r || {}).Status || ''));
+  let body = '';
+  if (st.tab === 'use') {
+    const key = st.date + '|' + st.meal, saved = D.riceUse.find(r => r.date === st.date && r.meal === st.meal);
+    if (st.key !== key || !st.draft || !st.draft.dirty) { st.key = key; st.draft = { big: { ...(saved || {}).big }, small: { ...(saved || {}).small }, dirty: false }; }
+    const d = st.draft, list = members.concat(Object.keys({ ...d.big, ...d.small }).filter(u => !members.some(m => m.uid === u)).map(u => ({ uid: u, name: memName(u) || u })));
+    body = `<div class="card"><input type="date" id="dt" value="${st.date}" style="width:100%">
+      <div class="seg">${MEALS.map(m => `<button data-meal="${m}" class="${m === st.meal ? 'on' : ''}">${m}${D.riceUse.some(r => r.date === st.date && r.meal === m) ? ' ✓' : ''}</button>`).join('')}</div>
+      ${ed ? '<div class="seg"><button data-all="big">সবাই বড়</button><button data-all="small">সবাই ছোট</button><button data-all="">মুছুন</button></div><p class="mut">বোতামে চাপ দিলে পট বাড়ে; ৩ এর পর আবার শূন্য (গেস্টের জন্য ২ বা ৩)।</p>' : ''}
+      <ul class="list">${list.map(m => `<li class="item"><div class="m" style="flex:1"><b>${esc(m.name)}</b></div>${['big', 'small'].map(k => `<button class="pot ${d[k][m.uid] ? 'on' : ''}" data-p="${k}" data-u="${esc(m.uid)}" ${ed ? '' : 'disabled'}>${k === 'big' ? 'বড়' : 'ছোট'}${d[k][m.uid] ? ' ' + bn(d[k][m.uid]) : ''}</button>`).join('')}</li>`).join('')}</ul></div>
+      ${ed ? `<button class="btn" id="save" style="width:100%;position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));margin-bottom:12px">${st.meal}ের চাল সংরক্ষণ (${pt(sum(d.big), sum(d.small))})</button>` : ''}`;
+  } else if (st.tab === 'dep') {
+    const rows = D.riceDeposits.filter(inM).sort((a, b) => b.date.localeCompare(a.date));
+    body = `${ed ? '<button class="btn" id="add" style="width:100%;margin-bottom:10px">＋ চাল জমা যোগ করুন</button>' : ''}<div class="card"><h2>জমার তালিকা</h2><ul class="list">${rows.map((r, i) => `<li class="item"><div class="m" style="flex:1"><b>${esc(r.name)}</b><br><small>${shortDate(r.date)}, ${pt(r.big, r.small)}</small></div>${ed ? `<button class="btn ghost sm" data-e="${i}" aria-label="সংশোধন">✏️</button><button class="btn ghost sm" data-d="${i}" aria-label="মুছুন">🗑️</button>` : ''}</li>`).join('') || '<li class="item mut">এই মাসে কোনো জমা নেই</li>'}</ul></div>`;
+    body += '';
+    st.rows = rows;
+  } else {
+    body = `<div class="card"><h2>সদস্য অনুযায়ী হিসাব</h2><ul class="list">${D.members.filter(m => m.uid).map(m => {
+      const mo = tot(D.riceDeposits.filter(inM), D.riceUse.filter(inM), m.uid), b = mo.db - mo.ub, s = mo.ds - mo.us;
+      return mo.db || mo.ds || mo.ub || mo.us ? `<li class="item"><div class="m" style="flex:1"><b>${esc(m.name)}</b><br><small>জমা: ${pt(mo.db, mo.ds)}<br>খরচ: ${pt(mo.ub, mo.us)}</small></div><span class="amt ${b < 0 || s < 0 ? 'neg' : 'pos'}" style="font-size:.9rem;text-align:right">অবশিষ্ট<br>${pt(b, s)}</span></li>` : '';
+    }).join('') || '<li class="item mut">কোনো তথ্য নেই</li>'}</ul></div>`;
+  }
+  app.innerHTML = `<div class="bar">${monthSelect()}</div><div class="card"><h2>মজুদ চাল: ${pt(all.db - all.ub, all.ds - all.us)}</h2><small class="mut">${monthLabel(MONTH)} এর জমা থেকে খরচ বাদ (ঋণাত্মক মানে বাকি)</small></div>
+    <div class="seg">${[['use', 'রান্নার খরচ'], ['dep', 'জমা'], ['sum', 'হিসাব']].map(([k, l]) => `<button data-tab="${k}" class="${st.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>${body}`;
+  bindMonth(draw);
+  const fields = [{ k: 'Date', label: 'তারিখ', type: 'date', req: 1 }, { k: 'UID', label: 'সদস্য', type: 'member', req: 1 }, { k: 'Kind', label: 'ধরন', type: 'select', opts: ['জমা', 'আগের মাসের বাকি'] }, { k: 'Big', label: 'বড় পট', type: 'number' }, { k: 'Small', label: 'ছোট পট', type: 'number' }];
+  const form = (title, vals, extra) => formSheet({ title, fields, vals, onSave: v => {
+    const b = Number(v.Big || 0), s = Number(v.Small || 0);
+    if (!v.UID || !Number.isInteger(b) || !Number.isInteger(s) || b < 0 || s < 0 || !(b + s)) { toast('⚠️ সদস্য ও পটের সঠিক সংখ্যা দিন'); return false; }
+    return send({ sheet: 'RiceDeposits', ...extra, fields: { Date: v.Date, ...memFields('MemberName')(v), Big: (v.Kind === 'আগের মাসের বাকি' ? -b : b), Small: (v.Kind === 'আগের মাসের বাকি' ? -s : s) } });
+  } });
+  const match = r => { const { _row, ...vals } = r._r; return { row: _row, vals }; };
+  if ($('dt')) $('dt').onchange = e => { st.date = e.target.value || todayStr(); st.draft = null; draw(); };
+  app.onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const x = b.dataset, d = st.draft;
+    if (x.tab) st.tab = x.tab;
+    else if (x.meal) { st.meal = x.meal; st.draft = null; }
+    else if (x.p) { d[x.p][x.u] = ((d[x.p][x.u] || 0) + 1) % 4; d.dirty = true; }
+    else if ('all' in x) { d.big = {}; d.small = {}; if (x.all) members.forEach(m => d[x.all][m.uid] = 1); d.dirty = true; }
+    else if (b.id === 'save') {
+      const enc = o => Object.entries(o).filter(a => a[1]).map(a => a.join('=')).join(',');
+      b.disabled = true; d.dirty = false;
+      if (!await send({ sheet: 'RiceUse', date: st.date, meal: st.meal, big: enc(d.big), small: enc(d.small) })) { d.dirty = true; b.disabled = false; }
+      return;
+    }
+    else if (b.id === 'add') return form('চাল জমা', { Date: todayStr() }, { op: 'add' });
+    else if (x.e) { const r = st.rows[x.e]; return form('জমা সংশোধন', { Date: r.date, UID: r.uid, Kind: r.big < 0 || r.small < 0 ? 'আগের মাসের বাকি' : 'জমা', Big: Math.abs(r.big), Small: Math.abs(r.small) }, { op: 'update', match: match(r) }); }
+    else if (x.d) { const r = st.rows[x.d]; if (confirm('এই জমাটি মুছে ফেলবেন?')) send({ sheet: 'RiceDeposits', op: 'delete', match: match(r) }, 'মুছে ফেলা হয়েছে'); return; }
+    else return;
+    draw();
+  };
+} });
+</script>
+</body>
+</html>
