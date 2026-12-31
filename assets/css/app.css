@@ -250,3 +250,5 @@ table.wrap-last td:last-child{white-space:normal;overflow-wrap:anywhere;min-widt
 .me-sum{flex:1;min-width:0;line-height:1.35}.me-sum b{display:block;font-size:1.05rem}.me-sum small{display:block;font-size:.75rem;color:var(--mut)}
 @media(max-width:340px){.me-row .av{display:none}.stp button{width:38px}}
 .me-edit{min-width:40px;padding:5px 8px}
+
+.item.mrow{flex-wrap:wrap}.macts{display:flex;gap:8px;width:100%}.macts .btn{flex:1;min-height:44px}
