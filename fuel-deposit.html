@@ -20,10 +20,10 @@
 <script>
 start({ nav: 'fuel', title: 'জ্বালানী জমা', render: function render(D) {
   crud({ sheet: 'FuelDeposits', perm: 'fuel', memberEdit: true, list: d => d.fuelDeposits,
-    fields: [{ k: 'Date', label: 'তারিখ', type: 'date', req: 1 }, { k: 'UID', label: 'সদস্য', type: 'member', req: 1 }, { k: 'Amount', label: 'টাকা', type: 'number', req: 1 }, { k: 'Note', label: 'নোট (ঐচ্ছিক)' }],
+    fields: [{ k: 'Date', label: 'তারিখ', type: 'date', req: 1 }, { k: 'UID', label: 'সদস্য', type: 'member', req: 1 }, { k: 'Kind', label: 'ধরন', type: 'select', opts: ['জমা', 'আগের মাসের বাকি'] }, { k: 'Amount', label: 'টাকা', type: 'number', req: 1 }, { k: 'Note', label: 'নোট (ঐচ্ছিক)' }],
     check: v => !v.UID ? 'সদস্য নির্বাচন করুন' : !(Number(v.Amount) > 0) ? 'টাকার পরিমাণ দিন' : '',
-    toRow: v => ({ Date: v.Date, ...memFields('MemberName')(v), Amount: Number(v.Amount), Note: v.Note }),
-    fromRow: r => ({ Date: r.date, UID: r.uid, Amount: r.amount, Note: r.note }),
+    toRow: v => ({ Date: v.Date, ...memFields('MemberName')(v), Amount: (v.Kind === 'আগের মাসের বাকি' ? -1 : 1) * Number(v.Amount), Note: v.Note }),
+    fromRow: r => ({ Date: r.date, UID: r.uid, Kind: r.amount < 0 ? 'আগের মাসের বাকি' : 'জমা', Amount: Math.abs(r.amount), Note: r.note }),
     line: r => ({ t: esc(r.name), s: esc(shortDate(r.date)) + (r.note ? ' · ' + esc(r.note) : ''), amt: tk(r.amount), cls: 'pos' }),
     listTitle: 'সম্প্রতি জমা',
     header: () => {
