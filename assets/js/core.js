@@ -16,7 +16,7 @@ function toast(t) { let e = $('toast'); if (!e) { e = document.createElement('di
 // ---------- প্রাক্তন সদস্যের দেখার অনুমতি (আসল ছাঁটাই সার্ভারে হয়; এখানে শুধু মেনু ও পেজ লুকানো) ----------
 const isAl = () => !!me().alumni;
 const sees = k => !isAl() || (me().view || []).includes(k);
-const PAGE_NEED = { 'meals.html': ['mess'], 'bazaar.html': ['mess'], 'meal-deposit.html': ['mess'], 'cook.html': ['cook'], 'fuel-deposit.html': ['fuel'], 'fuel-expense.html': ['fuel'], 'rent.html': ['fuel'], 'extra-cook.html': ['fuel'], 'devfund.html': ['dev'], 'members.html': ['members'], 'managers.html': ['managers'], 'cleaning-duty.html': ['cleaning'], 'reports.html': ['reports'], 'compare.html': ['mess', 'fuel'], 'audit.html': ['-'], 'bazar-roshid.html': ['-'] };
+const PAGE_NEED = { 'meals.html': ['mess'], 'rice.html': ['mess'], 'bazaar.html': ['mess'], 'meal-deposit.html': ['mess'], 'cook.html': ['cook'], 'fuel-deposit.html': ['fuel'], 'fuel-expense.html': ['fuel'], 'rent.html': ['fuel'], 'extra-cook.html': ['fuel'], 'devfund.html': ['dev'], 'members.html': ['members'], 'managers.html': ['managers'], 'cleaning-duty.html': ['cleaning'], 'reports.html': ['reports'], 'compare.html': ['mess', 'fuel'], 'audit.html': ['-'], 'bazar-roshid.html': ['-'] };
 const allowed = page => !isAl() || (PAGE_NEED[page] || []).every(sees);
 // মাসের তালিকা: প্রাক্তন সদস্যের সীমা থাকলে ড্যাশবোর্ড ও প্রোফাইল ছাড়া অন্য পেজে ছাড়ার মাস পর্যন্ত
 function monthList() {
@@ -56,7 +56,7 @@ const IC = {
 };
 const NAV = [['dash', 'index.html', 'ড্যাশবোর্ড', 'home'], ['meal', 'meals.html', 'মিল', 'meal'], ['fuel', 'fuel-deposit.html', 'জ্বালানী', 'fuel'], ['more', 'more.html', 'আরও', 'more'], ['about', 'about.html', 'পরিচিতি', 'about']];
 const TABS = {
-  meal: [['meals.html', 'মিল'], ['bazaar.html', 'বাজার'], ['meal-deposit.html', 'জমা'], ['cook.html', 'রাধুনি']],
+  meal: [['meals.html', 'মিল'], ['rice.html', 'চাল'], ['bazaar.html', 'বাজার'], ['meal-deposit.html', 'জমা'], ['cook.html', 'রাধুনি']],
   fuel: [['fuel-deposit.html', 'জমা'], ['fuel-expense.html', 'খরচ'], ['rent.html', 'সিট ভাড়া'], ['extra-cook.html', 'বাড়তি রান্না']]
 };
 let DATA = null, MONTH = '';
