@@ -259,3 +259,9 @@ table.wrap-last td:last-child{white-space:normal;overflow-wrap:anywhere;min-widt
 .seg button.on{background:var(--brand);color:#fff}
 .pot{min-width:64px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
 .pot.on{background:var(--brand);color:#fff;font-weight:700}
+
+.item.rice{flex-wrap:wrap;gap:6px}.item.rice>b{flex:1 1 100%}
+.step{flex:1;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.step button{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font-size:1.3rem}
+.step b{min-width:24px;text-align:center}
+@media(min-width:600px){.item.rice>b{flex:1}.step{flex:0 0 170px}}
