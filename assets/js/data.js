@@ -122,7 +122,10 @@ function normalizeData(raw) {
   rows('cook').map(r => ({ date: toYmd(fld(r, 'Date')), morning: yn(fld(r, 'Morning')), noon: yn(fld(r, 'Noon')), night: yn(fld(r, 'Night')), note: NFC(fld(r, 'Note')), _r: r }))
     .filter(r => r.date).forEach(r => cookMap.set(r.date, r));
   const cook = [...cookMap.values()];
-  return { members, mealDeposits, bazaar, meals, dupMeals, cook, extra, hasExtra: Array.isArray(raw.extra), fuelDeposits, fuelExpense, rent, devFund, managers, audit, cleaning, hasCleaning: Array.isArray(raw.cleaning), missing, codeVersion: String(raw.codeVersion || '') };
+  const pots = v => Object.fromEntries(String(v || '').split(',').filter(Boolean).map(t => { const [u, c] = t.split('='); return [u.trim(), Number(c) || 0]; }));
+  const riceDeposits = rows('riceDeposits').map(r => ({ date: toYmd(fld(r, 'Date')), ...who(r, 'MemberName'), big: n(fld(r, 'Big')), small: n(fld(r, 'Small')), _r: r })).filter(r => r.date);
+  const riceUse = rows('riceUse').map(r => ({ date: toYmd(fld(r, 'Date')), meal: String(fld(r, 'Meal')), big: pots(fld(r, 'Big')), small: pots(fld(r, 'Small')), _r: r })).filter(r => r.date);
+  return { riceDeposits, riceUse, hasRice: Array.isArray(raw.riceUse), members, mealDeposits, bazaar, meals, dupMeals, cook, extra, hasExtra: Array.isArray(raw.extra), fuelDeposits, fuelExpense, rent, devFund, managers, audit, cleaning, hasCleaning: Array.isArray(raw.cleaning), missing, codeVersion: String(raw.codeVersion || '') };
 }
 
 // একটি খরচ কাদের মধ্যে ভাগ হবে (UID তালিকা)।
