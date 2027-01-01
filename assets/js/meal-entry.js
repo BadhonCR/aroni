@@ -13,9 +13,9 @@ function mealPanel(title) {
   document.body.append(el); document.body.style.overflow = 'hidden';
   const q = s => el.querySelector(s);
   const p = { el, top: q('.me-top'), body: q('.me-body'), sum: q('.me-sum'), save: q('.me-save'), dirty: () => false };
-  p.leaveOk = () => !p.dirty() || confirm('সংরক্ষণ না করা পরিবর্তন আছে। বাদ দেবেন?');
+  p.leaveOk = async () => !p.dirty() || await askOk('সংরক্ষণ না করা পরিবর্তন আছে। বাদ দেবেন?');
   p.close = () => { el.remove(); document.body.style.overflow = ''; };
-  q('.me-x').onclick = () => { if (p.leaveOk()) p.close(); };
+  q('.me-x').onclick = async () => { if (await p.leaveOk()) p.close(); };
   // ভিতরের ট্যাপ যেন নাম ধরে প্রোফাইলে না নিয়ে যায়
   el.addEventListener('click', e => e.stopPropagation());
   p.busy = async job => {
@@ -63,7 +63,7 @@ function openDayEntry(date) {
       <div class="me-chips"><span>সবার</span>${[0, 2, 4].map(n => `<button type="button" data-all="${n}">${bn(n)}</button>`).join('')}${prev ? `<button type="button" id="mecopy">${shortDate(prev)}-এর মতো</button>` : ''}</div>
       <input type="search" id="meq" placeholder="নাম বা রুম দিয়ে খুঁজুন" aria-label="সদস্য খুঁজুন">`;
     p.save.textContent = saved ? 'সংশোধন সংরক্ষণ' : 'মিল সংরক্ষণ';
-    const go = x => { if (x && x !== day && p.leaveOk()) load(x); else $('med').value = day; };
+    const go = async x => { if (x && x !== day && await p.leaveOk()) load(x); else $('med').value = day; };
     $('med').onchange = e => go(e.target.value);
     p.top.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(addDays(day, Number(b.dataset.go))));
     // শুধু দেখানো (খোঁজা) সদস্যদের ওপর কাজ করে
@@ -103,7 +103,7 @@ function openMemberEntry(uid, month) {
     summary(); p.body.scrollTop = 0;
   };
   p.top.innerHTML = `<select id="mem" aria-label="সদস্য"><option value="">সদস্য নির্বাচন করুন</option>${members.map(m => `<option value="${esc(m.uid)}"${m.uid === uid ? ' selected' : ''}>${esc(m.name)} (রুম ${bn(m.room)})</option>`).join('')}</select><p class="me-info"><span>${monthLabel(month)}</span></p>`;
-  $('mem').onchange = e => { if (p.leaveOk()) load(e.target.value); else e.target.value = id; };
+  $('mem').onchange = async e => { const t = e.target; if (await p.leaveOk()) load(t.value); else t.value = id; };
   p.save.textContent = 'পরিবর্তন সংরক্ষণ';
   p.save.onclick = () => p.busy(() => send({ sheet: 'MemberMeals', uid: id, member: memName(id), entries: changed().map(d => ({ date: d, count: vals[d] })) }));
   load(uid || '');
