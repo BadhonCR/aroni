@@ -84,11 +84,23 @@ start({ nav: 'more', back: true, title: 'সেটিং', render: function rend
       <div class="st-act"><button type="button" class="btn" data-save="${id}">সংরক্ষণ</button>${resetBtn(m)}</div>`); }).join('') || `<div class="msg">${left.length ? 'কাউকে পাওয়া যায়নি।' : 'কোনো প্রাক্তন সদস্য নেই।'}</div>`}`;
   };
 
+  function pastMonths() {
+    const set = new Set(monthsOf(D)), [y, m] = thisMonth().split('-').map(Number);
+    for (let i = 1; i <= 12; i++) set.add(new Date(Date.UTC(y, m - 1 - i, 1)).toISOString().slice(0, 7));
+    (D.locks || []).forEach(x => set.add(x));
+    return [...set].filter(x => x < thisMonth()).sort().reverse();
+  }
+  function locks() {
+    return `<div class="msg warn">ম্যানেজাররা সবসময় শুধু চলতি মাস বদলাতে পারেন। লক করলে সেই মাস Admin-ও বদলাতে পারবেন না।</div>
+      <button type="button" class="btn" style="width:100%;min-height:46px;margin-bottom:12px" id="lockall">🔒 সব পূর্বের মাস লক করুন</button>
+      <div class="card">${pastMonths().map(m => { const on = (D.locks || []).includes(m); return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0"><b>${on ? '🔒' : '🔓'} ${monthLabel(m)}</b><button type="button" class="btn sm${on ? '' : ' danger'}" style="min-height:42px;min-width:84px" data-lock="${m}" data-on="${on ? '' : 1}">${on ? 'আনলক' : 'লক'}</button></div>`; }).join('')}</div>`;
+  }
+
   $('app').innerHTML = `
     <div class="st-hero"><span class="av">${avHtml(my.uid, my.name)}</span><div style="min-width:0"><h2>${esc(my.name || '')}</h2><small>${esc(my.uid)} · ${esc(my.role || '')}</small></div></div>
-    ${ad ? `<div class="st-tabs" role="tablist">${[['me', 'আমার অ্যাকাউন্ট'], ['perm', 'সদস্য পারমিশন'], ['old', 'প্রাক্তন সদস্য']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${STAB === k}" class="${STAB === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>` : ''}
-    ${ad && STAB !== 'me' ? `<input id="sq" type="search" placeholder="🔎 নাম বা UID দিয়ে খুঁজুন" value="${esc(SQ)}" style="margin-bottom:12px">` : ''}
-    <div>${STAB === 'perm' ? perms() : STAB === 'old' ? alumni() : account()}</div>`;
+    ${ad ? `<div class="st-tabs" role="tablist">${[['me', 'আমার অ্যাকাউন্ট'], ['perm', 'সদস্য পারমিশন'], ['old', 'প্রাক্তন সদস্য'], ['lock', 'মাস লক']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${STAB === k}" class="${STAB === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>` : ''}
+    ${ad && (STAB === 'perm' || STAB === 'old') ? `<input id="sq" type="search" placeholder="🔎 নাম বা UID দিয়ে খুঁজুন" value="${esc(SQ)}" style="margin-bottom:12px">` : ''}
+    <div>${STAB === 'lock' ? locks() : STAB === 'perm' ? perms() : STAB === 'old' ? alumni() : account()}</div>`;
 
   const q = (sel, fn) => document.querySelectorAll('#app ' + sel).forEach(fn);
   q('[data-tab]', b => b.onclick = () => { STAB = b.dataset.tab; SQ = ''; render(DATA); });
@@ -96,6 +108,14 @@ start({ nav: 'more', back: true, title: 'সেটিং', render: function rend
   q('details[data-id]', d => d.ontoggle = () => d.open ? OPEN_IDS.add(d.dataset.id) : OPEN_IDS.delete(d.dataset.id));
   if ($('bulk')) $('bulk').ontoggle = () => BULK_OPEN = $('bulk').open;
   if ($('lo2')) $('lo2').onclick = logout;
+  const setLock = async (btn, months, locked) => {
+    if (!confirm(locked ? 'লক করবেন?' : 'আনলক করবেন?')) return;
+    btn.disabled = true;
+    await send({ op: 'adminlock', months, locked });
+    btn.disabled = false;
+  };
+  q('[data-lock]', b => b.onclick = () => setLock(b, [b.dataset.lock], !!b.dataset.on));
+  if ($('lockall')) $('lockall').onclick = e => setLock(e.currentTarget, pastMonths(), true);
   if ($('show')) $('show').onchange = e => ['o', 'n', 'n2'].forEach(i => $(i).type = e.target.checked ? 'text' : 'password');
   if ($('pw')) $('pw').onsubmit = async e => {
     e.preventDefault();
