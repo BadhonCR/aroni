@@ -83,7 +83,7 @@ start({ nav: 'meal', title: 'চাল', render: function draw() {
     }
     else if (b.id === 'add') return form('চাল জমা', { Date: todayStr() }, { op: 'add' });
     else if (x.e) { const r = st.rows[x.e]; return form('জমা সংশোধন', { Date: r.date, UID: r.uid, Kind: r.big < 0 || r.small < 0 ? 'আগের মাসের বাকি' : 'জমা', Big: Math.abs(r.big), Small: Math.abs(r.small) }, { op: 'update', match: match(r) }); }
-    else if (x.d) { const r = st.rows[x.d]; if (confirm('এই জমাটি মুছে ফেলবেন?')) send({ sheet: 'RiceDeposits', op: 'delete', match: match(r) }, 'মুছে ফেলা হয়েছে'); return; }
+    else if (x.d) { const r = st.rows[x.d]; if (await askOk('এই জমাটি মুছে ফেলবেন?')) send({ sheet: 'RiceDeposits', op: 'delete', match: match(r) }, 'মুছে ফেলা হয়েছে'); return; }
     else return;
     draw();
   };
