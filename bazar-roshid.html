@@ -275,8 +275,8 @@ function restoreDraft() {
 }
 const dirty = () => items.length > 0 || $('mealcount').value.trim() !== '' || $('travel').value.trim() !== '';
 addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
-$('clear').addEventListener('click', () => {
-  if (!confirm('রশিদের সব পণ্য, যাতায়ত খরচ ও মিল সংখ্যা মুছে ফেলবেন?')) return;
+$('clear').addEventListener('click', async () => {
+  if (!await askOk('রশিদের সব পণ্য, যাতায়ত খরচ ও মিল সংখ্যা মুছে ফেলবেন?')) return;
   items = []; $('rows').innerHTML = ''; $('mealcount').value = ''; $('travel').value = ''; syncChips(); render();
 });
 $('dl-m').addEventListener('click', () => $('download').click());
