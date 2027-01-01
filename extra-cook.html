@@ -142,9 +142,9 @@ start({ nav: 'fuel', title: 'বাড়তি রান্না', sub: 'ম�
   if (!ed) return;
   $('add').onclick = () => entryForm(null);
   document.querySelectorAll('[data-e]').forEach(b => b.onclick = () => entryForm(list[b.dataset.e]));
-  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
     const e = list[b.dataset.d], { _row, ...vals } = e._r;
-    if (confirm(shortDate(e.date) + ' তারিখের ' + (e.title || 'বাড়তি রান্না') + ' (' + tk(e.amount) + ') মুছে ফেলবেন?')) send({ sheet: 'ExtraCooking', op: 'delete', match: { row: _row, vals } }, 'মুছে ফেলা হয়েছে');
+    if (await askOk(shortDate(e.date) + ' তারিখের ' + (e.title || 'বাড়তি রান্না') + ' (' + tk(e.amount) + ') মুছে ফেলবেন?')) send({ sheet: 'ExtraCooking', op: 'delete', match: { row: _row, vals } }, 'মুছে ফেলা হয়েছে');
   });
 } });
 </script>
