@@ -39,7 +39,9 @@
 .st-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.st-act .btn{flex:1 1 130px;min-height:44px}
 .st-h{font-size:.8rem;color:var(--mut);font-weight:700;margin:14px 0 2px}
 .st-month{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:66px}
-.st-month b{display:block}.st-month small{font-size:.76rem;color:var(--mut)}.st-month.on{background:#fff8ec;box-shadow:inset 4px 0 0 var(--dawn)}
+.st-month b{display:block}.st-month small{font-size:.76rem;color:var(--mut)}.st-month{box-shadow:inset 6px 0 0 var(--pos)}.st-month.on{background:#fdecea;box-shadow:inset 6px 0 0 var(--neg)}
+.st-state{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700;color:#fff;background:var(--pos)}.st-month.on .st-state{background:var(--neg)}
+.st-state svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2}
 .st-month .btn{min-width:88px;min-height:44px}
 @media(min-width:620px){.st-g{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}}
 </style>
@@ -105,10 +107,10 @@ start({ nav: 'more', back: true, title: 'সেটিং', render: function rend
   }
   function locks() {
     const all = pastMonths(), n = all.filter(m => (D.locks || []).includes(m)).length;
-    return `<div class="st-stats"><div><b>${bn(all.length)}</b><span>পূর্বের মাস</span></div><div><b>${bn(n)}</b><span>লক করা</span></div><div><b>${bn(all.length - n)}</b><span>খোলা</span></div></div>
+    return `${/monthlock/.test(D.codeVersion) ? '' : '<div class="msg err">নতুন Code.js ডিপ্লয় হয়নি, তাই মাস লক কাজ করবে না।</div>'}<div class="st-stats"><div><b>${bn(all.length)}</b><span>পূর্বের মাস</span></div><div><b>${bn(n)}</b><span>লক করা</span></div><div><b>${bn(all.length - n)}</b><span>খোলা</span></div></div>
       <div class="st-panel">${title('lock', 'মাসের হিসাব লক')}<p class="sub">ম্যানেজাররা শুধু চলতি মাস বদলাতে পারেন। লক করা মাস Admin-ও বদলাতে পারবেন না।</p>
       <button type="button" class="btn st-full" id="lockall"${n === all.length ? ' disabled' : ''}>সব পূর্বের মাস লক করুন</button></div>
-      <div class="st-list">${all.map(m => { const on = (D.locks || []).includes(m); return `<div class="st-month${on ? ' on' : ''}"><div><b>${monthLabel(m)}</b><small>${on ? 'লক করা' : 'Admin বদলাতে পারবেন'}</small></div><button type="button" class="btn sm${on ? ' ghost' : ''}" data-lock="${m}" data-on="${on ? '' : 1}">${on ? 'আনলক' : 'লক করুন'}</button></div>`; }).join('')}</div>`;
+      <div class="st-list">${all.map(m => { const on = (D.locks || []).includes(m); return `<div class="st-month${on ? ' on' : ''}"><div><b>${monthLabel(m)}</b><span class="st-state">${svg(on ? ICONS.lock : 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0')}${on ? 'লক করা আছে' : 'খোলা আছে'}</span></div><button type="button" class="btn sm${on ? ' ghost' : ''}" data-lock="${m}" data-on="${on ? '' : 1}">${on ? 'আনলক' : 'লক করুন'}</button></div>`; }).join('')}</div>`;
   }
 
   $('app').innerHTML = `
@@ -124,7 +126,7 @@ start({ nav: 'more', back: true, title: 'সেটিং', render: function rend
   if ($('bulk')) $('bulk').ontoggle = () => BULK_OPEN = $('bulk').open;
   if ($('lo2')) $('lo2').onclick = logout;
   const setLock = async (btn, months, locked) => {
-    if (!confirm(locked ? 'লক করবেন?' : 'আনলক করবেন?')) return;
+    if (!await askOk((months.length > 1 ? 'সব পূর্বের মাস' : monthLabel(months[0])) + (locked ? ' লক করবেন?' : ' আনলক করবেন?'), locked ? 'লক করুন' : 'আনলক করুন')) return;
     btn.disabled = true;
     await send({ op: 'adminlock', months, locked });
     btn.disabled = false;
@@ -139,13 +141,13 @@ start({ nav: 'more', back: true, title: 'সেটিং', render: function rend
     if (r.status === 'success') { localStorage.setItem(SKEY, JSON.stringify({ ...sess(), tempPw: false })); toast('পাসওয়ার্ড বদলানো হয়েছে ✓'); $('pw').reset(); } else toast('⚠️ ' + (r.message || 'সমস্যা হয়েছে'));
   };
   q('input[data-k]', c => c.onchange = async () => {
-    if (c.dataset.k === 'admin' && c.checked && !confirm('এই সদস্যকে পূর্ণ Admin অ্যাক্সেস দেবেন?')) { c.checked = false; return; }
+    if (c.dataset.k === 'admin' && c.checked && !await askOk('এই সদস্যকে পূর্ণ Admin অ্যাক্সেস দেবেন?')) { c.checked = false; return; }
     c.disabled = true;
     const r = await api({ op: 'adminUser', uid: c.dataset.u, [c.dataset.k]: c.checked });
     if (r.status === 'success') { toast('পারমিশন হালনাগাদ ✓'); await refresh(); } else { toast('⚠️ ' + r.message); c.checked = !c.checked; }
     c.disabled = false;
   });
-  q('[data-reset]', b => b.onclick = async () => { if (!confirm('পাসওয়ার্ড রিসেট করবেন? প্রাথমিক পাসওয়ার্ড আবার চালু হবে।')) return; const r = await api({ op: 'adminUser', uid: b.dataset.reset, resetPassword: true }); toast(r.status === 'success' ? 'রিসেট হয়েছে ✓' : '⚠️ ' + r.message); });
+  q('[data-reset]', b => b.onclick = async () => { if (!await askOk('পাসওয়ার্ড রিসেট করবেন? প্রাথমিক পাসওয়ার্ড আবার চালু হবে।')) return; const r = await api({ op: 'adminUser', uid: b.dataset.reset, resetPassword: true }); toast(r.status === 'success' ? 'রিসেট হয়েছে ✓' : '⚠️ ' + r.message); });
 
   // প্রাক্তন সদস্য
   const checked = sel => [...document.querySelectorAll(sel)].filter(x => x.checked).map(x => x.dataset.v);
@@ -159,9 +161,9 @@ start({ nav: 'more', back: true, title: 'সেটিং', render: function rend
     btn.disabled = false;
   };
   q('[data-save]', b => b.onclick = () => { const u = b.dataset.save, v = viewOf(left.find(m => m.uid === u)); save(b, { uids: [u], login: v.login, view: v.view }, 'সংরক্ষণ হয়েছে ✓'); });
-  q('[data-all]', b => b.onclick = () => {
+  q('[data-all]', b => b.onclick = async () => {
     const on = b.dataset.all === '1';
-    if (!confirm(on ? `${bn(left.length)} জন প্রাক্তন সদস্যের সবার লগইন চালু করবেন?` : 'সব প্রাক্তন সদস্যের লগইন বন্ধ করবেন?')) return;
+    if (!await askOk(on ? `${bn(left.length)} জন প্রাক্তন সদস্যের সবার লগইন চালু করবেন?` : 'সব প্রাক্তন সদস্যের লগইন বন্ধ করবেন?')) return;
     save(b, { uids: left.map(m => m.uid), login: on, ...(on ? { view: BULK } : {}) }, on ? 'সবার জন্য চালু হয়েছে ✓' : 'সবার লগইন বন্ধ হয়েছে ✓');
   });
 } });
