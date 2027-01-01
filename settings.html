@@ -11,26 +11,36 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="assets/css/app.css">
 <style>
-.st-hero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--ink),#145247);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
-.st-hero .av{width:60px;height:60px;font-size:1.4rem;box-shadow:0 0 0 3px var(--dawn)}.st-hero h2{font-size:1.15rem;line-height:1.35;overflow-wrap:anywhere}.st-hero small{color:#bcd6d1;display:block}
-.st-tabs{display:flex;gap:4px;background:#e4ecea;padding:4px;border-radius:12px;margin-bottom:12px}
-.st-tabs button{flex:1;min-width:0;min-height:46px;border:0;background:none;border-radius:9px;font-weight:700;font-size:.86rem;color:var(--mut);cursor:pointer;line-height:1.25;padding:4px}
-.st-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(14,47,43,.18)}
-.st-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.st-stats div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.st-stats b{display:block;font-size:1.35rem}.st-stats span{font-size:.74rem;color:var(--mut);display:block;line-height:1.3}
-.st-m{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
-.st-m summary{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:64px;cursor:pointer;list-style:none}
+.st-hero{display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:18px;padding:18px 16px;margin-bottom:14px;border-bottom:4px solid var(--dawn)}
+.st-hero .av{width:58px;height:58px;font-size:1.35rem}.st-hero h2{margin:0;font-size:1.18rem;line-height:1.35;overflow-wrap:anywhere}.st-hero small{color:#bcd6d1;display:block;font-size:.8rem}
+.st-tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.st-tabs button{min-width:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-bottom:3px solid transparent;background:none;font:inherit;font-weight:600;font-size:.75rem;line-height:1.2;color:var(--mut);cursor:pointer;padding:8px 2px 5px}
+.st-tabs button.on{color:var(--brand);border-bottom-color:var(--brand);background:#eef6f4}
+.st-tabs svg,.st-title svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.st-title{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:1rem;color:var(--ink)}
+.st-panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.st-panel input:not([type=checkbox]){min-height:48px}.st-full{width:100%;min-height:48px}
+.st-stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 0;margin-bottom:12px;text-align:center}
+.st-stats div+div{border-left:1px solid var(--line)}.st-stats b{display:block;font-size:1.5rem;line-height:1.3}.st-stats span{display:block;font-size:.74rem;color:var(--mut)}
+.st-list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.st-list>*+*{border-top:1px solid var(--line)}
+#bulk{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+.st-m summary{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:66px;cursor:pointer;list-style:none}
 .st-m summary::-webkit-details-marker{display:none}
 .st-m summary>div{flex:1;min-width:0}.st-m summary b{display:block;line-height:1.35;overflow-wrap:anywhere}.st-m summary small{color:var(--mut);font-size:.76rem;display:block}
-.st-m summary::after{content:'▾';color:var(--mut);flex-shrink:0}.st-m[open] summary::after{content:'▴'}
-.st-b{border-top:1px solid var(--line);padding:4px 12px 12px}
-.st-r{display:flex;align-items:center;gap:12px;margin:0;padding:10px 0;min-height:56px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:600;font-size:.94rem}
+.st-m summary::after{content:'';width:7px;height:7px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);flex-shrink:0}.st-m[open] summary::after{transform:rotate(225deg)}
+.st-m[open] summary{background:#eef6f4}
+.st-b{border-top:1px solid var(--line);padding:2px 14px 14px}
+.st-r{display:flex;align-items:center;gap:12px;margin:0;padding:10px 0;min-height:58px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:600;font-size:.93rem}
 .st-r span{flex:1;min-width:0;line-height:1.35}.st-r small{display:block;font-weight:400;font-size:.75rem;color:var(--mut)}
-.st-r input{appearance:none;-webkit-appearance:none;width:50px;min-width:50px;height:30px;min-height:30px;padding:0;border:0;border-radius:99px;background:#c5d3cf;position:relative;cursor:pointer;transition:background .2s}
-.st-r input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
-.st-r input:checked{background:var(--brand)}.st-r input:checked::after{transform:translateX(20px)}.st-r input:focus-visible{outline:2px solid var(--dawn);outline-offset:2px}
-.st-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.st-act .btn{flex:1 1 130px}
+.st-r input{appearance:none;-webkit-appearance:none;width:48px;min-width:48px;height:28px;min-height:28px;padding:0;border:0;border-radius:99px;background:#c5d3cf;position:relative;cursor:pointer;transition:background .2s}
+.st-r input::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.st-r input:checked{background:var(--brand)}.st-r input:checked::after{transform:translateX(20px)}.st-r input:focus-visible,.st-tabs button:focus-visible{outline:2px solid var(--dawn);outline-offset:-2px}
+.st-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.st-act .btn{flex:1 1 130px;min-height:44px}
 .st-h{font-size:.8rem;color:var(--mut);font-weight:700;margin:14px 0 2px}
+.st-month{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:66px}
+.st-month b{display:block}.st-month small{font-size:.76rem;color:var(--mut)}.st-month.on{background:#fff8ec;box-shadow:inset 4px 0 0 var(--dawn)}
+.st-month .btn{min-width:88px;min-height:44px}
 @media(min-width:620px){.st-g{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}}
 </style>
 </head>
@@ -45,6 +55,9 @@
 const PERMS = [['admin', 'Admin', 'সব কিছুর পূর্ণ নিয়ন্ত্রণ', 'admin'], ['meal', 'Meal ম্যানেজার', 'মিল, বাজার, মিল জমা ও রাধুনি', 'pMeal'], ['fuel', 'Fuel ম্যানেজার', 'জ্বালানী জমা ও খরচ', 'pFuel'], ['dev', 'উন্নয়ন তহবিল', 'তহবিলের জমা ও খরচ', 'pDev'], ['rent', 'সিট ভাড়া', 'Paid / Due চিহ্নিত করা', 'pRent'], ['extra', 'বাড়তি রান্না', 'বাড়তি রান্নার হিসাব লেখা', 'pExtra']];
 const VIEWS = [['own', 'নিজের হিসাব', 'নিজের মিল, জমা, ব্যালেন্স, ভাড়া'], ['mess', 'সবার মিল ও বাজার', 'সকল সদস্যের মিল, বাজার, মিল জমা'], ['fuel', 'সবার জ্বালানী ও ভাড়া', 'জমা, খরচ, সিট ভাড়া, বাড়তি রান্না'], ['dev', 'উন্নয়ন তহবিল', 'তহবিলের সকল জমা ও খরচ'], ['members', 'সদস্য তালিকা', 'ফোন, ঠিকানা, পেশা ও প্রোফাইল'], ['managers', 'ম্যানেজার তালিকা', 'কোন মাসে কে ম্যানেজার'], ['cleaning', 'পরিষ্কারের দায়িত্ব', 'মেস পরিষ্কারের তালিকা'], ['cook', 'রাধুনি', 'রান্নার হাজিরা'], ['reports', 'রিপোর্ট ডাউনলোড', 'উপরে যা চালু, শুধু তার রিপোর্ট']];
 const LIMIT = ['upto', 'শুধু মেস ছাড়ার মাস পর্যন্ত', 'এর পরের মাসের অন্যদের তথ্য দেখা যাবে না (নিজেরটা যাবে)'];
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICONS = { me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6', perm: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4', old: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2 20c0-3.500 3-5.500 7-5.500s7 2 7 5.500M16 11h6', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3' };
+const title = (k, t) => `<h2 class="st-title">${svg(ICONS[k])}${t}</h2>`;
 let STAB = 'me', SQ = '', BULK = ['own', 'upto'], BULK_OPEN = false;
 const OPEN_IDS = new Set(), DRAFT = {};   // রিফ্রেশে খোলা কার্ড ও অসংরক্ষিত বাছাই যেন না হারায়
 const sw = (attrs, title, sub, on) => `<label class="st-r"><span>${title}<small>${sub}</small></span><input type="checkbox" role="switch" ${attrs}${on ? ' checked' : ''}></label>`;
@@ -61,27 +74,27 @@ start({ nav: 'more', back: true, title: 'সেটিং', render: function rend
 
   const account = () => {
     const access = isAl() ? VIEWS.filter(([k]) => sees(k)).map(v => v[1]) : PERMS.filter(([k]) => k === 'admin' ? my.admin : my[k]).map(v => v[1]);
-    return `${isSuper ? '<div class="msg warn">সর্বময় Admin-এর পাসওয়ার্ড Code.js-এর <b>ADMIN_PASSWORD</b> থেকে বদলাতে হয়।</div>' : `<div class="card"><h2>🔒 পাসওয়ার্ড পরিবর্তন</h2><form id="pw"><label for="o">বর্তমান পাসওয়ার্ড</label><input id="o" type="password" autocomplete="current-password" required><label for="n">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="n" type="password" autocomplete="new-password" minlength="6" required><label for="n2">নতুন পাসওয়ার্ড আবার দিন</label><input id="n2" type="password" autocomplete="new-password" minlength="6" required>${sw('id="show"', 'পাসওয়ার্ড দেখান', '', false)}<button class="btn" style="width:100%;margin-top:12px">পরিবর্তন করুন</button></form></div>`}
-    <div class="card"><h2>${isAl() ? '👁️ আপনি যা দেখতে পারেন' : '🛡️ আপনার দায়িত্ব'}</h2>${access.length ? access.map(a => `<span class="chip" style="margin:0 4px 6px 0;font-size:.82rem">${a}</span>`).join('') : '<p class="sub" style="margin:0">' + (isAl() ? 'কিছু চালু নেই।' : 'সাধারণ সদস্য (শুধু দেখা)।') + '</p>'}</div>
-    <button class="btn danger" style="width:100%" id="lo2">লগআউট</button>`;
+    return `${isSuper ? '<div class="msg warn">সর্বময় Admin-এর পাসওয়ার্ড Code.js-এর <b>ADMIN_PASSWORD</b> থেকে বদলাতে হয়।</div>' : `<div class="st-panel">${title('lock', 'পাসওয়ার্ড পরিবর্তন')}<form id="pw"><label for="o">বর্তমান পাসওয়ার্ড</label><input id="o" type="password" autocomplete="current-password" required><label for="n">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="n" type="password" autocomplete="new-password" minlength="6" required><label for="n2">নতুন পাসওয়ার্ড আবার দিন</label><input id="n2" type="password" autocomplete="new-password" minlength="6" required>${sw('id="show"', 'পাসওয়ার্ড দেখান', '', false)}<button class="btn st-full" style="margin-top:12px">পরিবর্তন করুন</button></form></div>`}
+    <div class="st-panel">${title('perm', isAl() ? 'আপনি যা দেখতে পারেন' : 'আপনার দায়িত্ব')}${access.length ? access.map(a => `<span class="chip" style="margin:0 4px 6px 0;font-size:.82rem">${a}</span>`).join('') : '<p class="sub" style="margin:0">' + (isAl() ? 'কিছু চালু নেই।' : 'সাধারণ সদস্য (শুধু দেখা)।') + '</p>'}</div>
+    <button class="btn danger st-full" id="lo2">লগআউট</button>`;
   };
 
   const perms = () => `<div class="st-stats"><div><b>${bn(active.length)}</b><span>সক্রিয় সদস্য</span></div><div><b>${bn(active.filter(m => m.admin).length)}</b><span>Admin</span></div><div><b>${bn(active.filter(m => !m.admin && PERMS.some(p => m[p[3]])).length)}</b><span>ম্যানেজার</span></div></div>
     <p class="sub">সদস্যের নামে ট্যাপ করুন। সুইচ বদলালে সাথে সাথে কার্যকর হয়।</p>
-    ${active.filter(match).map(m => { const on = PERMS.filter(p => m[p[3]]); return card(m, m.phone ? '' : '<span class="neg">ফোন নম্বর নেই</span>', on.length ? `<span class="chip">${m.admin ? 'Admin' : bn(on.length) + 'টি দায়িত্ব'}</span>` : '',
-      `${PERMS.map(([k, l, s, f]) => sw(`data-u="${esc(m.uid)}" data-k="${k}"`, l, s, m[f])).join('')}<div class="st-act">${resetBtn(m)}</div>`); }).join('') || '<div class="msg">কাউকে পাওয়া যায়নি।</div>'}`;
+    <div class="st-list">${active.filter(match).map(m => { const on = PERMS.filter(p => m[p[3]]); return card(m, m.phone ? '' : '<span class="neg">ফোন নম্বর নেই</span>', on.length ? `<span class="chip">${m.admin ? 'Admin' : bn(on.length) + 'টি দায়িত্ব'}</span>` : '',
+      `${PERMS.map(([k, l, s, f]) => sw(`data-u="${esc(m.uid)}" data-k="${k}"`, l, s, m[f])).join('')}<div class="st-act">${resetBtn(m)}</div>`); }).join('') || '<div class="msg">কাউকে পাওয়া যায়নি।</div>'}</div>`;
 
   const alumni = () => {
     const nOn = left.filter(m => m.aLogin).length;
     return `${/^v5/.test(D.codeVersion) ? '' : '<div class="msg err">নতুন Code.js ডিপ্লয় করা হয়নি, তাই এই অংশ কাজ করবে না।</div>'}
     <div class="st-stats"><div><b>${bn(left.length)}</b><span>প্রাক্তন সদস্য</span></div><div><b class="pos">${bn(nOn)}</b><span>লগইন চালু</span></div><div><b class="neg">${bn(left.length - nOn)}</b><span>লগইন বন্ধ</span></div></div>
     <p class="sub">প্রাক্তন সদস্য শুধু দেখতে পারেন, কিছু বদলাতে পারেন না। বাছাই করে <b>সংরক্ষণ</b> চাপুন।</p>
-    ${left.length ? `<details class="st-m" id="bulk"${BULK_OPEN ? ' open' : ''}><summary><div><b>⚙️ সবার জন্য একসাথে</b><small>সকল প্রাক্তন সদস্যের অনুমতি</small></div></summary><div class="st-b">${viewRows('data-bulk', BULK)}<div class="st-act"><button type="button" class="btn" data-all="1">সবাইকে চালু করুন</button><button type="button" class="btn danger" data-all="0">সবার লগইন বন্ধ</button></div></div></details>` : ''}
-    ${left.filter(match).map(m => { const v = viewOf(m), id = esc(m.uid); return card(m, m.leave ? 'ছেড়েছেন ' + longDate(m.leave) : '<span class="neg">ছাড়ার তারিখ নেই</span>', `<span class="chip${m.aLogin ? '' : ' no'}">${m.aLogin ? 'চালু' : 'বন্ধ'}</span>`,
+    ${left.length ? `<details class="st-m" id="bulk"${BULK_OPEN ? ' open' : ''}><summary><div><b>সবার জন্য একসাথে</b><small>সকল প্রাক্তন সদস্যের অনুমতি</small></div></summary><div class="st-b">${viewRows('data-bulk', BULK)}<div class="st-act"><button type="button" class="btn" data-all="1">সবাইকে চালু করুন</button><button type="button" class="btn danger" data-all="0">সবার লগইন বন্ধ</button></div></div></details>` : ''}
+    <div class="st-list">${left.filter(match).map(m => { const v = viewOf(m), id = esc(m.uid); return card(m, m.leave ? 'ছেড়েছেন ' + longDate(m.leave) : '<span class="neg">ছাড়ার তারিখ নেই</span>', `<span class="chip${m.aLogin ? '' : ' no'}">${m.aLogin ? 'চালু' : 'বন্ধ'}</span>`,
       `${sw(`data-al="${id}" data-v="login"`, 'লগইন করতে পারবেন', m.phone ? 'User ID: ' + id : 'ফোন নম্বর ও পাসওয়ার্ড না থাকলে ঢুকতে পারবেন না', v.login)}
       <p class="st-h">কী কী দেখতে পারবেন</p>${viewRows(`data-al="${id}"`, v.view)}
       ${m.leave ? '' : '<p class="neg" style="font-size:.8rem;margin-top:8px">সদস্য পাতায় ছাড়ার তারিখ দিন, নইলে সময়সীমা কাজ করবে না।</p>'}
-      <div class="st-act"><button type="button" class="btn" data-save="${id}">সংরক্ষণ</button>${resetBtn(m)}</div>`); }).join('') || `<div class="msg">${left.length ? 'কাউকে পাওয়া যায়নি।' : 'কোনো প্রাক্তন সদস্য নেই।'}</div>`}`;
+      <div class="st-act"><button type="button" class="btn" data-save="${id}">সংরক্ষণ</button>${resetBtn(m)}</div>`); }).join('') || `<div class="msg">${left.length ? 'কাউকে পাওয়া যায়নি।' : 'কোনো প্রাক্তন সদস্য নেই।'}</div>`}</div>`;
   };
 
   function pastMonths() {
@@ -91,15 +104,17 @@ start({ nav: 'more', back: true, title: 'সেটিং', render: function rend
     return [...set].filter(x => x < thisMonth()).sort().reverse();
   }
   function locks() {
-    return `<div class="msg warn">ম্যানেজাররা সবসময় শুধু চলতি মাস বদলাতে পারেন। লক করলে সেই মাস Admin-ও বদলাতে পারবেন না।</div>
-      <button type="button" class="btn" style="width:100%;min-height:46px;margin-bottom:12px" id="lockall">🔒 সব পূর্বের মাস লক করুন</button>
-      <div class="card">${pastMonths().map(m => { const on = (D.locks || []).includes(m); return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0"><b>${on ? '🔒' : '🔓'} ${monthLabel(m)}</b><button type="button" class="btn sm${on ? '' : ' danger'}" style="min-height:42px;min-width:84px" data-lock="${m}" data-on="${on ? '' : 1}">${on ? 'আনলক' : 'লক'}</button></div>`; }).join('')}</div>`;
+    const all = pastMonths(), n = all.filter(m => (D.locks || []).includes(m)).length;
+    return `<div class="st-stats"><div><b>${bn(all.length)}</b><span>পূর্বের মাস</span></div><div><b>${bn(n)}</b><span>লক করা</span></div><div><b>${bn(all.length - n)}</b><span>খোলা</span></div></div>
+      <div class="st-panel">${title('lock', 'মাসের হিসাব লক')}<p class="sub">ম্যানেজাররা শুধু চলতি মাস বদলাতে পারেন। লক করা মাস Admin-ও বদলাতে পারবেন না।</p>
+      <button type="button" class="btn st-full" id="lockall"${n === all.length ? ' disabled' : ''}>সব পূর্বের মাস লক করুন</button></div>
+      <div class="st-list">${all.map(m => { const on = (D.locks || []).includes(m); return `<div class="st-month${on ? ' on' : ''}"><div><b>${monthLabel(m)}</b><small>${on ? 'লক করা' : 'Admin বদলাতে পারবেন'}</small></div><button type="button" class="btn sm${on ? ' ghost' : ''}" data-lock="${m}" data-on="${on ? '' : 1}">${on ? 'আনলক' : 'লক করুন'}</button></div>`; }).join('')}</div>`;
   }
 
   $('app').innerHTML = `
     <div class="st-hero"><span class="av">${avHtml(my.uid, my.name)}</span><div style="min-width:0"><h2>${esc(my.name || '')}</h2><small>${esc(my.uid)} · ${esc(my.role || '')}</small></div></div>
-    ${ad ? `<div class="st-tabs" role="tablist">${[['me', 'আমার অ্যাকাউন্ট'], ['perm', 'সদস্য পারমিশন'], ['old', 'প্রাক্তন সদস্য'], ['lock', 'মাস লক']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${STAB === k}" class="${STAB === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>` : ''}
-    ${ad && (STAB === 'perm' || STAB === 'old') ? `<input id="sq" type="search" placeholder="🔎 নাম বা UID দিয়ে খুঁজুন" value="${esc(SQ)}" style="margin-bottom:12px">` : ''}
+    ${ad ? `<div class="st-tabs" role="tablist">${[['me', 'অ্যাকাউন্ট'], ['perm', 'পারমিশন'], ['old', 'প্রাক্তন'], ['lock', 'মাস লক']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${STAB === k}" class="${STAB === k ? 'on' : ''}" data-tab="${k}">${svg(ICONS[k])}<span>${l}</span></button>`).join('')}</div>` : ''}
+    ${ad && (STAB === 'perm' || STAB === 'old') ? `<input id="sq" type="search" placeholder="নাম বা UID দিয়ে খুঁজুন" value="${esc(SQ)}" style="margin-bottom:12px">` : ''}
     <div>${STAB === 'lock' ? locks() : STAB === 'perm' ? perms() : STAB === 'old' ? alumni() : account()}</div>`;
 
   const q = (sel, fn) => document.querySelectorAll('#app ' + sel).forEach(fn);
