@@ -34,6 +34,15 @@ async function api(payload) {
     return r;
   } catch (e) { return { status: 'error', message: 'ইন্টারনেট সংযোগ দেখুন' }; }
 }
+// মাসটিতে লেখা যাবে কিনা (আসল যাচাই সার্ভারে হয়)
+const isLocked = m => ((DATA && DATA.locks) || []).includes(m);
+const canMonth = m => !m || (!isLocked(m) && (can('admin') || m === thisMonth()));
+function lockNote() {
+  let el = $('lockmsg');
+  if (!el) { $('app').insertAdjacentHTML('beforebegin', '<div id="lockmsg" class="msg warn"></div>'); el = $('lockmsg'); }
+  el.hidden = !$('month') || canMonth(MONTH) || !['admin', 'meal', 'fuel', 'dev', 'rent', 'extra'].some(k => can(k));
+  el.textContent = isLocked(MONTH) ? '🔒 এই মাসের হিসাব Admin লক করে রেখেছেন।' : '👁️ পূর্বের/অন্য মাস: শুধু দেখা যাবে।';
+}
 async function fetchRaw() {
   const r = await (await fetch(CONFIG.SCRIPT_URL + '?token=' + encodeURIComponent((sess() || {}).token))).json();
   if (r.status === 'auth') { logout(); throw new Error('auth'); }
@@ -100,7 +109,7 @@ async function start(o) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !um.hidden) { menu(false); ub.focus(); } });
   $('rf').onclick = () => window.refresh && window.refresh();
   if ((o.need && !can(o.need)) || !allowed(file())) { $('msg').className = 'msg err'; $('msg').textContent = '🔒 এই পেজ দেখার অনুমতি আপনার নেই।'; return; }
-  const paint = raw => { DATA = normalizeData(raw); $('msg').hidden = true; $('app').hidden = false; showAvatar(DATA); pickMonth(); o.render(DATA); };
+  const paint = raw => { DATA = normalizeData(raw); DATA.locks = raw.locks || []; $('msg').hidden = true; $('app').hidden = false; showAvatar(DATA); pickMonth(); o.render(DATA); };
   // আগের আঁকা তথ্যের সাথে না মিললে তবেই আবার আঁকা হয় (LastSeen বদল শুধু প্রোফাইল পেজে গোনা হয়)
   const sig = raw => JSON.stringify(raw, (k, v) => k === 'LastSeen' && file() !== 'profile.html' ? undefined : v);
   let shown = '', seq = 0, last = 0;
@@ -148,7 +157,7 @@ function pickMonth() {
   if (!MONTH || !ms.includes(MONTH)) MONTH = ms.includes(savedMonth()) ? savedMonth() : ms.includes(thisMonth()) ? thisMonth() : ms[0];
 }
 const monthSelect = (extra = '') => `<select id="month" aria-label="মাস">${extra}${[...new Set([...monthList(), MONTH].filter(Boolean))].sort().reverse().map(m => `<option value="${m}"${m === MONTH ? ' selected' : ''}>${monthLabel(m)}</option>`).join('')}</select>`;
-function bindMonth(rerender) { const s = $('month'); if (s) s.onchange = () => { MONTH = s.value; if (MONTH) saveMonth(MONTH); rerender(); }; }
+function bindMonth(rerender) { const s = $('month'); setTimeout(lockNote); if (s) s.onchange = () => { MONTH = s.value; if (MONTH) saveMonth(MONTH); rerender(); }; }
 
 // ---------- ফর্ম (নিচ থেকে উঠে আসা শিট) ----------
 // fields: [{k,label,type:'date|number|text|select|member', opts:[..], req, nameKey}] ; vals: প্রাথমিক মান
@@ -213,9 +222,11 @@ async function send(p, okMsg = 'সংরক্ষণ হয়েছে ✓') {
 // ---------- জেনারিক জমা/খরচের তালিকা (যোগ, সংশোধন, মোছা) ----------
 // cfg: { sheet, perm, list:D=>rows, fields, line:r=>{t,s,amt,cls}, toRow:(v)=>fields, fromRow:r=>vals, summary:(rows)=>html, allMonths }
 function crud(cfg) {
-  const root = $('app'), editable = can(cfg.perm);
+  const root = $('app');
+  let editable = false;
   let q = '';
   const draw = () => {
+    editable = can(cfg.perm) && canMonth(MONTH);
     const all = cfg.list(DATA).filter(r => cfg.allMonths && MONTH === '' ? true : ymOf(r.date) === MONTH).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b._r._row - a._r._row));
     const rows = q ? all.filter(r => JSON.stringify(cfg.line(r)).toLowerCase().includes(q)) : all;
     root.innerHTML = `<div class="bar">${monthSelect(cfg.allMonths ? '<option value="">সব সময়</option>' : '')}<input id="q" type="search" placeholder="🔎 খুঁজুন" value="${esc(q)}"></div>
@@ -238,7 +249,7 @@ function crud(cfg) {
 
 // ---------- সদস্যের কার্ড থেকে জমা যোগ / সংশোধন ----------
 const memBtns = (p, count, perm) => {
-  const k = esc(p.uid || p.name), ed = can(perm);
+  const k = esc(p.uid || p.name), ed = can(perm) && canMonth(MONTH);
   return `<div class="macts">${ed && p.uid ? `<button type="button" class="btn sm" data-ma="${k}">＋ জমা যোগ</button>` : ''}<button type="button" class="btn ghost sm" data-mh="${k}">${ed ? '✏️ সংশোধন' : '📋 বিবরণ'} (${bn(count || 0)})</button></div>`;
 };
 function memberEdit(cfg, root) {
@@ -253,7 +264,7 @@ function memberEdit(cfg, root) {
   const add = (uid, after) => save('নতুন জমা: ' + esc(memName(uid)), { UID: uid, Date: ymOf(todayStr()) === MONTH ? todayStr() : MONTH + '-01' }, { op: 'add' }, after);
   const open = k => {
     if (hist) hist.remove();
-    const rows = rowsOf(k), ed = can(cfg.perm), uid = DATA.members.some(m => m.uid === k) ? k : '';
+    const rows = rowsOf(k), ed = can(cfg.perm) && canMonth(MONTH), uid = DATA.members.some(m => m.uid === k) ? k : '';
     const el = hist = document.createElement('div'); el.className = 'sheet';
     el.innerHTML = `<div><h2>${esc(memName(k) || k)}</h2><p class="mut">${monthLabel(MONTH)} · মোট জমা ${tk(rows.reduce((s, r) => s + r.amount, 0))}</p><ul class="list">${rows.map((r, i) => `<li class="item"><div class="m"><b>${tk(r.amount)}</b><small>${esc(shortDate(r.date))}${r.note ? ' · ' + esc(r.note) : ''}</small></div>${ed ? `<span class="act"><button type="button" class="btn ghost sm" data-e="${i}" aria-label="সংশোধন">✏️</button><button type="button" class="btn danger sm" data-d="${i}" aria-label="মুছুন">🗑️</button></span>` : ''}</li>`).join('') || '<li class="item mut">এই মাসে কোনো জমা নেই</li>'}</ul><div class="row2"><button type="button" class="btn ghost" data-x>বন্ধ করুন</button>${ed && uid ? '<button type="button" class="btn" data-n>＋ জমা যোগ</button>' : ''}</div></div>`;
     document.body.append(el);
