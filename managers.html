@@ -119,9 +119,9 @@ start({ nav: 'more', back: true, title: 'ম্যানেজার তাল�
     title: old ? 'ম্যানেজার সংশোধন' : 'ম্যানেজার যোগ',
     fields: [{ k: 'Month', label: 'মাস', type: 'month', req: 1 }, { k: 'Type', label: 'দায়িত্ব', type: 'select', opts: ['Meal', 'Fuel'] }, { k: 'UID', label: 'সদস্য', type: 'member', req: 1 }],
     vals,
-    onSave: v => {
+    onSave: async v => {
       const clash = D.managers.find(r => r !== old && r.month === v.Month && isFuel(r) === (v.Type === 'Fuel'));
-      if (clash && !confirm(`এই মাসে ${clash.name} আগে থেকেই আছেন। তবুও রাখবেন?`)) return false;
+      if (clash && !await askOk(`এই মাসে ${clash.name} আগে থেকেই আছেন। তবুও রাখবেন?`)) return false;
       const fields = { Month: v.Month, Type: v.Type, UID: v.UID, MemberName: memName(v.UID) };
       return send(old ? { sheet: 'Managers', op: 'update', match: match(old), fields } : { sheet: 'Managers', op: 'add', fields });
     }
@@ -129,7 +129,7 @@ start({ nav: 'more', back: true, title: 'ম্যানেজার তাল�
   $('add').onclick = () => sheet(null, { Month: now });
   document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const [Month, Type, UID] = b.dataset.a.split('|'); sheet(null, { Month, Type, UID }); });
   document.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const r = D.managers[b.dataset.e]; sheet(r, { Month: r.month, Type: isFuel(r) ? 'Fuel' : 'Meal', UID: r.uid }); });
-  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { if (confirm('তালিকা থেকে সরাবেন?')) send({ sheet: 'Managers', op: 'delete', match: match(D.managers[b.dataset.d]) }, 'সরানো হয়েছে'); });
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { if (await askOk('তালিকা থেকে সরাবেন?')) send({ sheet: 'Managers', op: 'delete', match: match(D.managers[b.dataset.d]) }, 'সরানো হয়েছে'); });
 } });
 </script>
 </body>
