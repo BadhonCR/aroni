@@ -43,6 +43,19 @@ function lockNote() {
   el.hidden = !$('month') || canMonth(MONTH) || !['admin', 'meal', 'fuel', 'dev', 'rent', 'extra'].some(k => can(k));
   el.textContent = isLocked(MONTH) ? '🔒 এই মাসের হিসাব Admin লক করে রেখেছেন।' : '👁️ পূর্বের/অন্য মাস: শুধু দেখা যাবে।';
 }
+// ব্রাউজারের confirm() ওয়েবসাইটের URL দেখায়, তাই অ্যাপের নিজস্ব নিশ্চিতকরণ বক্স
+function askOk(text, yes = 'হ্যাঁ') {
+  return new Promise(done => {
+    const el = document.createElement('div'); el.className = 'sheet'; el.style.zIndex = 200;
+    el.innerHTML = '<div role="alertdialog" aria-modal="true"><h2 style="white-space:pre-line;line-height:1.5"></h2><div class="row2"><button type="button" class="btn ghost" style="min-height:48px">বাতিল</button><button type="button" class="btn" style="min-height:48px"></button></div></div>';
+    el.querySelector('h2').textContent = text;
+    const [no, ok] = el.querySelectorAll('button'); ok.textContent = yes;
+    const close = v => { el.remove(); done(v); };
+    no.onclick = () => close(false); ok.onclick = () => close(true);
+    el.onclick = e => { if (e.target === el) close(false); };
+    document.body.append(el); no.focus();
+  });
+}
 async function fetchRaw() {
   const r = await (await fetch(CONFIG.SCRIPT_URL + '?token=' + encodeURIComponent((sess() || {}).token))).json();
   if (r.status === 'auth') { logout(); throw new Error('auth'); }
@@ -240,7 +253,7 @@ function crud(cfg) {
     const match = r => { const { _row, ...vals } = r._r; return { row: _row, vals }; };
     const edit = r => formSheet({ title: 'সংশোধন', fields: cfg.fields, vals: cfg.fromRow(r), onSave: v => { const e = cfg.check && cfg.check(v); if (e) { toast('⚠️ ' + e); return false; } return send({ sheet: cfg.sheet, op: 'update', match: match(r), fields: cfg.toRow(v) }); } });
     root.querySelectorAll('[data-e]').forEach(b => b.onclick = () => edit(rows[b.dataset.e]));
-    root.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const r = rows[b.dataset.d]; if (confirm('এই তথ্যটি মুছে ফেলবেন?\n' + cfg.line(r).t + ' — ' + cfg.line(r).amt)) send({ sheet: cfg.sheet, op: 'delete', match: match(r) }, 'মুছে ফেলা হয়েছে'); });
+    root.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { const r = rows[b.dataset.d]; if (await askOk('এই তথ্যটি মুছে ফেলবেন?\n' + cfg.line(r).t + ' — ' + cfg.line(r).amt)) send({ sheet: cfg.sheet, op: 'delete', match: match(r) }, 'মুছে ফেলা হয়েছে'); });
     if (editable) $('add').onclick = () => formSheet({ title: cfg.addTitle || 'নতুন যোগ', fields: cfg.fields, vals: { Date: todayStr(), ...(cfg.defaults || {}) }, onSave: v => { const e = cfg.check && cfg.check(v); if (e) { toast('⚠️ ' + e); return false; } return send({ sheet: cfg.sheet, op: 'add', fields: cfg.toRow(v) }); } });
   };
   draw();
@@ -278,7 +291,7 @@ function memberEdit(cfg, root) {
       else if (b.dataset.e) { const r = rows[b.dataset.e]; save('জমা সংশোধন', cfg.fromRow(r), { op: 'update', match: match(r) }, again); }
       else if (b.dataset.d) {
         const r = rows[b.dataset.d];
-        if (!confirm('এই জমাটি মুছে ফেলবেন?\n' + shortDate(r.date) + ' — ' + tk(r.amount))) return;
+        if (!await askOk('এই জমাটি মুছে ফেলবেন?\n' + shortDate(r.date) + ' — ' + tk(r.amount))) return;
         b.disabled = true;
         if (await send({ sheet: cfg.sheet, op: 'delete', match: match(r) }, 'মুছে ফেলা হয়েছে')) again(); else b.disabled = false;
       }
