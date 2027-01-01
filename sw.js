@@ -1,5 +1,5 @@
 // স্থির ফাইল: আগে ফোনের কপি দেখায়, পেছনে নতুন কপি নামিয়ে রাখে। Apps Script-এর ডেটা এখানে রাখা হয় না।
-const NAME = 'aroni-static-v5';
+const NAME = 'aroni-static-v6';
 const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
