@@ -52,7 +52,7 @@ start({ nav: 'meal', title: 'রাধুনি দিদি', sub: 'কোন �
   $('add').onclick = () => formSheet({ title: 'রাধুনি দিদির হাজিরা', fields, vals: { Date: todayStr(), Morning: YES, Noon: YES, Night: YES },
     onSave: async v => {
       if (!v.Date) { toast('⚠️ তারিখ দিন'); return false; }
-      if (byDate[v.Date] && !confirm(shortDate(v.Date) + ' তারিখের তথ্য আগেই আছে। নতুন তথ্য দিয়ে বদলে দেবেন?')) return false;
+      if (byDate[v.Date] && !await askOk(shortDate(v.Date) + ' তারিখের তথ্য আগেই আছে। নতুন তথ্য দিয়ে বদলে দেবেন?')) return false;
       return save(v);
     } });
 
@@ -61,15 +61,15 @@ start({ nav: 'meal', title: 'রাধুনি দিদি', sub: 'কোন �
     formSheet({ title: 'সংশোধন', fields, vals: valsOf(old), onSave: async v => {
       if (!v.Date) { toast('⚠️ তারিখ দিন'); return false; }
       if (v.Date !== old.date) {   // তারিখ বদলালে পুরনো তারিখের সারি সরিয়ে নতুন তারিখে বসবে
-        if (byDate[v.Date] && !confirm(shortDate(v.Date) + ' তারিখের তথ্য আগেই আছে। নতুন তথ্য দিয়ে বদলে দেবেন?')) return false;
+        if (byDate[v.Date] && !await askOk(shortDate(v.Date) + ' তারিখের তথ্য আগেই আছে। নতুন তথ্য দিয়ে বদলে দেবেন?')) return false;
         if (!await save(v)) return false;
         return send({ sheet: 'CookRecords', op: 'delete', date: old.date }, 'সংশোধন হয়েছে ✓');
       }
       return save(v);
     } });
   });
-  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
-    if (confirm(shortDate(b.dataset.d) + ' তারিখের রান্নার তথ্য মুছে ফেলবেন?')) send({ sheet: 'CookRecords', op: 'delete', date: b.dataset.d }, 'মুছে ফেলা হয়েছে');
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
+    if (await askOk(shortDate(b.dataset.d) + ' তারিখের রান্নার তথ্য মুছে ফেলবেন?')) send({ sheet: 'CookRecords', op: 'delete', date: b.dataset.d }, 'মুছে ফেলা হয়েছে');
   });
 } });
 </script>
